@@ -16,6 +16,59 @@ const WELCOME_MESSAGE: Message = {
     "您好，我是鹏界 AI 佛学导师。您可以向我提问任何关于佛法的问题，我会尽力以正信正见为您解答。",
 };
 
+async function streamChatResponse(
+  messages: Pick<Message, "role" | "content">[],
+  onDelta: (text: string) => void,
+) {
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages }),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new Error(data?.error ?? "请求失败，请稍后重试");
+  }
+
+  const reader = response.body?.getReader();
+  if (!reader) {
+    throw new Error("无法读取回复流");
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) continue;
+
+      const data = trimmed.slice(5).trim();
+      if (!data || data === "[DONE]") continue;
+
+      try {
+        const parsed = JSON.parse(data) as {
+          choices?: { delta?: { content?: string } }[];
+        };
+        const delta = parsed.choices?.[0]?.delta?.content;
+        if (delta) onDelta(delta);
+      } catch {
+        // Skip malformed stream chunks.
+      }
+    }
+  }
+}
+
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
@@ -27,7 +80,7 @@ export default function ChatInterface() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmed = input.trim();
@@ -39,23 +92,49 @@ export default function ChatInterface() {
       content: trimmed,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const assistantId = crypto.randomUUID();
+    const nextMessages = [
+      ...messages,
+      userMessage,
+      { id: assistantId, role: "assistant" as const, content: "" },
+    ];
+
+    setMessages(nextMessages);
     setInput("");
     setIsSubmitting(true);
 
-    window.setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content:
-            "感谢您的提问。AI 对话功能正在接入中，后续将为您提供基于正信的佛学解答。",
-        },
-      ]);
+    const history = nextMessages
+      .filter((message) => message.id !== "welcome")
+      .map(({ role, content }) => ({ role, content }));
+
+    try {
+      await streamChatResponse(history, (delta) => {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId
+              ? { ...message, content: message.content + delta }
+              : message,
+          ),
+        );
+      });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "请求失败，请稍后重试";
+
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === assistantId
+            ? {
+                ...message,
+                content: `抱歉，暂时无法回答您的问题：${errorMessage}`,
+              }
+            : message,
+        ),
+      );
+    } finally {
       setIsSubmitting(false);
       textareaRef.current?.focus();
-    }, 600);
+    }
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -64,6 +143,11 @@ export default function ChatInterface() {
       event.currentTarget.form?.requestSubmit();
     }
   }
+
+  const isWaitingForFirstToken =
+    isSubmitting &&
+    messages.at(-1)?.role === "assistant" &&
+    messages.at(-1)?.content === "";
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-white">
@@ -81,23 +165,33 @@ export default function ChatInterface() {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-col gap-6">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
-            >
+          {messages.map((message) => {
+            if (
+              message.role === "assistant" &&
+              message.content === "" &&
+              isSubmitting
+            ) {
+              return null;
+            }
+
+            return (
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed sm:max-w-[75%] ${
-                  message.role === "user"
-                    ? "bg-zinc-900 text-white"
-                    : "bg-zinc-50 text-zinc-800"
-                }`}
+                key={message.id}
+                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
-                {message.content}
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap sm:max-w-[75%] ${
+                    message.role === "user"
+                      ? "bg-zinc-900 text-white"
+                      : "bg-zinc-50 text-zinc-800"
+                  }`}
+                >
+                  {message.content}
+                </div>
               </div>
-            </div>
-          ))}
-          {isSubmitting && (
+            );
+          })}
+          {isWaitingForFirstToken && (
             <div className="flex justify-start">
               <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-[15px] text-zinc-400">
                 正在思考…
@@ -120,7 +214,8 @@ export default function ChatInterface() {
             onKeyDown={handleKeyDown}
             placeholder="请输入您的问题…"
             rows={1}
-            className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-zinc-900 outline-none placeholder:text-zinc-400"
+            disabled={isSubmitting}
+            className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-zinc-900 outline-none placeholder:text-zinc-400 disabled:opacity-60"
           />
           <button
             type="submit"
