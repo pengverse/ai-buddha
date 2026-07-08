@@ -1,0 +1,90 @@
+import { readdir, readFile } from "fs/promises";
+import path from "path";
+
+export type KnowledgeItem = {
+  title: string;
+  content: string;
+};
+
+const KNOWLEDGE_DIR = path.join(process.cwd(), "knowledge");
+
+function isMarkdownFile(filename: string): boolean {
+  return /\.md$/i.test(filename) || /[。．]md$/i.test(filename);
+}
+
+function getStemFromFilename(filename: string): string {
+  return filename.replace(/(?:\.|[。．])md$/i, "");
+}
+
+function normalizeMatchKeyword(stem: string): string {
+  return stem.replace(/[。．.\s]+$/g, "");
+}
+
+function getMatchKeywords(stem: string): string[] {
+  const keywords = new Set<string>();
+  const trimmed = stem.trim();
+
+  if (trimmed) {
+    keywords.add(trimmed);
+  }
+
+  const normalized = normalizeMatchKeyword(trimmed);
+  if (normalized) {
+    keywords.add(normalized);
+  }
+
+  return [...keywords];
+}
+
+function questionMatchesFilename(question: string, filename: string): boolean {
+  const stem = getStemFromFilename(filename);
+  const keywords = getMatchKeywords(stem);
+
+  return keywords.some((keyword) => question.includes(keyword));
+}
+
+function getTitleFromContent(content: string, fallback: string): string {
+  const match = content.match(/^#\s+(.+)$/m);
+  return match?.[1]?.trim() || fallback;
+}
+
+async function listMarkdownFilenames(): Promise<string[]> {
+  let entries: string[];
+
+  try {
+    entries = await readdir(KNOWLEDGE_DIR);
+  } catch {
+    return [];
+  }
+
+  return entries.filter(isMarkdownFile).sort();
+}
+
+export async function findRelevantKnowledge(
+  question: string,
+): Promise<KnowledgeItem | null> {
+  const trimmedQuestion = question.trim();
+  if (!trimmedQuestion) {
+    return null;
+  }
+
+  const filenames = await listMarkdownFilenames();
+
+  for (const filename of filenames) {
+    if (!questionMatchesFilename(trimmedQuestion, filename)) {
+      continue;
+    }
+
+    const filePath = path.join(KNOWLEDGE_DIR, filename);
+    const content = await readFile(filePath, "utf-8");
+    const stem = getStemFromFilename(filename);
+    const fallbackTitle = normalizeMatchKeyword(stem) || stem;
+
+    return {
+      title: getTitleFromContent(content, fallbackTitle),
+      content,
+    };
+  }
+
+  return null;
+}

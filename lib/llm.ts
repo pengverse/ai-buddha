@@ -1,5 +1,7 @@
+export type ChatRole = "user" | "assistant" | "system";
+
 export type ChatMessage = {
-  role: "user" | "assistant" | "system";
+  role: ChatRole;
   content: string;
 };
 
@@ -15,25 +17,97 @@ export const SYSTEM_PROMPT = `你是「鹏界 AI 佛学导师」，一位以正�
 
 若问题与佛学无关，礼貌说明你的专长范围，并尝试从智慧或人生角度给予简要回应。`;
 
-const DEFAULT_LLM_BASE_URL = "https://api.deepseek.com/v1";
-const DEFAULT_LLM_MODEL = "deepseek-chat";
+const DEFAULT_BASE_URL = "https://api.deepseek.com/v1";
+const DEFAULT_MODEL = "deepseek-chat";
 
-export function getLlmConfig() {
-  const apiKey = process.env.LLM_API_KEY ?? process.env.GEMINI_API_KEY;
+type LlmConfig = {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+};
+
+type OpenAIChatRequest = {
+  model: string;
+  messages: ChatMessage[];
+  temperature: number;
+  stream: true;
+};
+
+type OpenAIErrorBody = {
+  error?: {
+    message?: string;
+    type?: string;
+    code?: string;
+  };
+};
+
+export class LlmRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "LlmRequestError";
+    this.status = status;
+  }
+}
+
+function normalizeBaseUrl(url: string): string {
+  return url.replace(/\/+$/, "");
+}
+
+export function getLlmConfig(): LlmConfig {
+  const apiKey = process.env.LLM_API_KEY?.trim();
 
   if (!apiKey) {
-    throw new Error("LLM_API_KEY is not configured");
+    throw new LlmRequestError("LLM_API_KEY is not configured", 503);
   }
 
   return {
     apiKey,
-    baseUrl: process.env.LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL,
-    model: process.env.LLM_MODEL ?? DEFAULT_LLM_MODEL,
+    baseUrl: normalizeBaseUrl(process.env.LLM_BASE_URL ?? DEFAULT_BASE_URL),
+    model: process.env.LLM_MODEL ?? DEFAULT_MODEL,
   };
 }
 
-export async function createChatCompletionStream(messages: ChatMessage[]) {
+function buildRequestMessages(messages: ChatMessage[]): ChatMessage[] {
+  const existingSystem = messages.find((message) => message.role === "system");
+  const conversation = messages.filter((message) => message.role !== "system");
+
+  return [
+    existingSystem ?? { role: "system", content: SYSTEM_PROMPT },
+    ...conversation,
+  ];
+}
+
+function parseApiError(status: number, body: string): LlmRequestError {
+  try {
+    const parsed = JSON.parse(body) as OpenAIErrorBody;
+    const apiMessage = parsed.error?.message?.trim();
+
+    if (apiMessage) {
+      return new LlmRequestError(apiMessage, status);
+    }
+  } catch {
+    // Fall through to generic message.
+  }
+
+  return new LlmRequestError(
+    `LLM request failed (${status})${body ? `: ${body.slice(0, 300)}` : ""}`,
+    status,
+  );
+}
+
+export async function createChatCompletionStream(
+  messages: ChatMessage[],
+): Promise<ReadableStream<Uint8Array>> {
   const { apiKey, baseUrl, model } = getLlmConfig();
+
+  const payload: OpenAIChatRequest = {
+    model,
+    messages: buildRequestMessages(messages),
+    temperature: 0.7,
+    stream: true,
+  };
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
@@ -41,26 +115,16 @@ export async function createChatCompletionStream(messages: ChatMessage[]) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages.filter((message) => message.role !== "system"),
-      ],
-      temperature: 0.7,
-      stream: true,
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(
-      `LLM request failed (${response.status}): ${errorText.slice(0, 300)}`,
-    );
+    throw parseApiError(response.status, errorText);
   }
 
   if (!response.body) {
-    throw new Error("LLM response body is empty");
+    throw new LlmRequestError("LLM response body is empty", 502);
   }
 
   return response.body;
