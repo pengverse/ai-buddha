@@ -37,8 +37,8 @@ function getMatchKeywords(stem: string): string[] {
   return [...keywords];
 }
 
-function questionMatchesFilename(question: string, filename: string): boolean {
-  const stem = getStemFromFilename(filename);
+function questionMatchesFilename(question: string, relativePath: string): boolean {
+  const stem = getStemFromFilename(path.basename(relativePath));
   const keywords = getMatchKeywords(stem);
 
   return keywords.some((keyword) => question.includes(keyword));
@@ -50,25 +50,41 @@ function getTitleFromContent(content: string, fallback: string): string {
 }
 
 async function listMarkdownFilenames(): Promise<string[]> {
-  let entries: string[];
+  const entries: string[] = [];
 
-  try {
-    entries = await readdir(KNOWLEDGE_DIR);
-  } catch {
-    return [];
+  async function scanDir(currentDir: string) {
+    try {
+      const files = await readdir(currentDir, { withFileTypes: true });
+
+      for (const file of files) {
+        const fullPath = path.join(currentDir, file.name);
+
+        if (file.isDirectory()) {
+          await scanDir(fullPath);
+        } else if (file.isFile() && isMarkdownFile(file.name)) {
+          const relativePath = path.relative(KNOWLEDGE_DIR, fullPath);
+          entries.push(relativePath);
+        }
+      }
+    } catch (err) {
+      console.error("读取目录失败:", err);
+    }
   }
 
-  return entries.filter(isMarkdownFile).sort();
+  await scanDir(KNOWLEDGE_DIR);
+  return entries.sort();
 }
 
-async function readKnowledgeFile(filename: string): Promise<KnowledgeItem> {
-  const filePath = path.join(KNOWLEDGE_DIR, filename);
+async function readKnowledgeFile(relativePath: string): Promise<KnowledgeItem> {
+  const filePath = path.join(KNOWLEDGE_DIR, relativePath);
   const content = await readFile(filePath, "utf-8");
+
+  const filename = path.basename(relativePath);
   const stem = getStemFromFilename(filename);
   const fallbackTitle = normalizeMatchKeyword(stem) || stem;
 
   return {
-    filename,
+    filename: relativePath,
     title: getTitleFromContent(content, fallbackTitle),
     content,
   };

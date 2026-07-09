@@ -4,6 +4,10 @@ import {
   type KnowledgeItem,
 } from "@/lib/knowledge";
 import {
+  encodeKnowledgeSourcesForHeader,
+  KNOWLEDGE_SOURCES_HEADER,
+} from "@/lib/knowledge-sources";
+import {
   createChatCompletionStream,
   LlmRequestError,
   SYSTEM_PROMPT,
@@ -150,7 +154,8 @@ export async function POST(request: Request) {
     };
 
     if (sources.length > 0) {
-      headers["X-Knowledge-Sources"] = JSON.stringify(sources);
+      headers[KNOWLEDGE_SOURCES_HEADER] =
+        encodeKnowledgeSourcesForHeader(sources);
     }
 
     return new Response(stream, { headers });

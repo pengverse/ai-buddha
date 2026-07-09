@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  KNOWLEDGE_SOURCES_HEADER,
+  parseKnowledgeSourcesFromHeader,
+} from "@/lib/knowledge-sources";
 
 type Message = {
   id: string;
@@ -16,21 +20,6 @@ const WELCOME_MESSAGE: Message = {
   content:
     "您好，我是鹏界 AI 佛学导师。我是一位以佛法经论为根基的 AI 助手，不具备神通，不代受业果。您可以向我提问任何关于佛法的问题，我会依据知识库资料，以正信正见为您解答。",
 };
-
-function parseKnowledgeSources(headerValue: string | null): string[] {
-  if (!headerValue) return [];
-
-  try {
-    const parsed = JSON.parse(headerValue) as unknown;
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter(
-      (item): item is string => typeof item === "string" && item.length > 0,
-    );
-  } catch {
-    return [];
-  }
-}
 
 async function streamChatResponse(
   messages: Pick<Message, "role" | "content">[],
@@ -49,8 +38,8 @@ async function streamChatResponse(
     throw new Error(data?.error ?? "请求失败，请稍后重试");
   }
 
-  const sources = parseKnowledgeSources(
-    response.headers.get("X-Knowledge-Sources"),
+  const sources = parseKnowledgeSourcesFromHeader(
+    response.headers.get(KNOWLEDGE_SOURCES_HEADER),
   );
 
   const reader = response.body?.getReader();
