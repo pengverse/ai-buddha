@@ -1,10 +1,59 @@
-import { findRelevantKnowledge } from "@/lib/knowledge";
+import {
+  findRelevantKnowledge,
+  getSourceLabels,
+  type KnowledgeItem,
+} from "@/lib/knowledge";
 import {
   createChatCompletionStream,
   LlmRequestError,
   SYSTEM_PROMPT,
   type ChatMessage,
 } from "@/lib/llm";
+
+const NO_KNOWLEDGE_PROMPT = `${SYSTEM_PROMPT}
+
+## 当前状态：知识库未命中
+知识库中未收录与用户问题直接相关的详细内容。
+
+请按以下要求回答：
+1. 开头明确说明：「目前知识库中未收录关于此问题的详细内容。以下是我的通用理解，仅供参考。建议您后续结合经典或向具德善知识请教。」
+2. 仅提供概括性、通用性的佛学理解，不编造具体经典原文、章节或祖师开示。
+3. 避免给出过于确定的结论，保持谦逊与开放。`;
+
+function stripMdExtension(filename: string): string {
+  return filename.replace(/(?:\.|[。．])md$/i, "").replace(/[。．.\s]+$/g, "");
+}
+
+function buildSystemPrompt(knowledgeItems: KnowledgeItem[]): string {
+  if (knowledgeItems.length === 0) {
+    return NO_KNOWLEDGE_PROMPT;
+  }
+
+  const knowledgeBlock = knowledgeItems
+    .map(
+      (item) =>
+        `【资料标题】${item.title}\n【资料文件】${item.filename}\n【原文资料】\n${item.content}`,
+    )
+    .join("\n\n---\n\n");
+
+  const sourceFiles = knowledgeItems.map((item) =>
+    stripMdExtension(item.filename),
+  );
+  const sourceExample = sourceFiles.join(" ");
+
+  return `${SYSTEM_PROMPT}
+
+## 当前状态：已命中知识库
+请严格依据以下知识库资料回答，不得编造资料中未提及的经典出处或观点。
+
+${knowledgeBlock}
+
+回答要求：
+1. 优先引用上述资料中的内容，使用引导式语气。
+2. 不要编造资料中未出现的经典原文或章节。
+3. 按标准回答格式（核心要义、经典依据、要点解析、现实意义、边界声明）组织内容。
+4. **【非常重要】请在回答的最后一行，添加「来源：」并列出本次回答引用的文件名，用空格隔开。例如：来源：${sourceExample}**`;
+}
 
 function isChatMessage(value: unknown): value is ChatMessage {
   if (!value || typeof value !== "object") return false;
@@ -69,21 +118,6 @@ function getLastUserQuery(messages: ChatMessage[]): string {
   return "";
 }
 
-function buildSystemPrompt(
-  knowledge: Awaited<ReturnType<typeof findRelevantKnowledge>>,
-): string {
-  if (!knowledge) {
-    return SYSTEM_PROMPT;
-  }
-
-  return `${SYSTEM_PROMPT}
-
-以下是与用户问题相关的知识库资料，请优先参考这些内容回答：
-
-【${knowledge.title}】
-${knowledge.content}`;
-}
-
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -100,22 +134,26 @@ export async function POST(request: Request) {
     }
 
     const lastUserQuery = getLastUserQuery(validMessages);
-    const knowledge = await findRelevantKnowledge(lastUserQuery);
-    const systemPrompt = buildSystemPrompt(knowledge);
+    const relevantDocs = await findRelevantKnowledge(lastUserQuery);
+    const sources = getSourceLabels(relevantDocs);
+    const systemPrompt = buildSystemPrompt(relevantDocs);
     const messagesWithSystem: ChatMessage[] = [
       { role: "system", content: systemPrompt },
       ...validMessages,
     ];
 
     const stream = await createChatCompletionStream(messagesWithSystem);
+    const headers: Record<string, string> = {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    };
 
-    return new Response(stream, {
-      headers: {
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive",
-      },
-    });
+    if (sources.length > 0) {
+      headers["X-Knowledge-Sources"] = JSON.stringify(sources);
+    }
+
+    return new Response(stream, { headers });
   } catch (error) {
     return Response.json(
       { error: toErrorMessage(error) },

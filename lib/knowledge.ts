@@ -2,6 +2,7 @@ import { readdir, readFile } from "fs/promises";
 import path from "path";
 
 export type KnowledgeItem = {
+  filename: string;
   title: string;
   content: string;
 };
@@ -60,31 +61,50 @@ async function listMarkdownFilenames(): Promise<string[]> {
   return entries.filter(isMarkdownFile).sort();
 }
 
+async function readKnowledgeFile(filename: string): Promise<KnowledgeItem> {
+  const filePath = path.join(KNOWLEDGE_DIR, filename);
+  const content = await readFile(filePath, "utf-8");
+  const stem = getStemFromFilename(filename);
+  const fallbackTitle = normalizeMatchKeyword(stem) || stem;
+
+  return {
+    filename,
+    title: getTitleFromContent(content, fallbackTitle),
+    content,
+  };
+}
+
+export function getSourceLabels(items: KnowledgeItem[]): string[] {
+  return items.map((item) => item.title);
+}
+
+export async function listKnowledgeItems(): Promise<KnowledgeItem[]> {
+  const filenames = await listMarkdownFilenames();
+  const items = await Promise.all(
+    filenames.map((filename) => readKnowledgeFile(filename)),
+  );
+
+  return items;
+}
+
 export async function findRelevantKnowledge(
   question: string,
-): Promise<KnowledgeItem | null> {
+): Promise<KnowledgeItem[]> {
   const trimmedQuestion = question.trim();
   if (!trimmedQuestion) {
-    return null;
+    return [];
   }
 
   const filenames = await listMarkdownFilenames();
+  const matches: KnowledgeItem[] = [];
 
   for (const filename of filenames) {
     if (!questionMatchesFilename(trimmedQuestion, filename)) {
       continue;
     }
 
-    const filePath = path.join(KNOWLEDGE_DIR, filename);
-    const content = await readFile(filePath, "utf-8");
-    const stem = getStemFromFilename(filename);
-    const fallbackTitle = normalizeMatchKeyword(stem) || stem;
-
-    return {
-      title: getTitleFromContent(content, fallbackTitle),
-      content,
-    };
+    matches.push(await readKnowledgeFile(filename));
   }
 
-  return null;
+  return matches;
 }

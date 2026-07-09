@@ -7,19 +7,35 @@ type Message = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  sources?: string[];
 };
 
 const WELCOME_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "您好，我是鹏界 AI 佛学导师。您可以向我提问任何关于佛法的问题，我会尽力以正信正见为您解答。",
+    "您好，我是鹏界 AI 佛学导师。我是一位以佛法经论为根基的 AI 助手，不具备神通，不代受业果。您可以向我提问任何关于佛法的问题，我会依据知识库资料，以正信正见为您解答。",
 };
+
+function parseKnowledgeSources(headerValue: string | null): string[] {
+  if (!headerValue) return [];
+
+  try {
+    const parsed = JSON.parse(headerValue) as unknown;
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (item): item is string => typeof item === "string" && item.length > 0,
+    );
+  } catch {
+    return [];
+  }
+}
 
 async function streamChatResponse(
   messages: Pick<Message, "role" | "content">[],
   onDelta: (text: string) => void,
-) {
+): Promise<string[]> {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -32,6 +48,10 @@ async function streamChatResponse(
     } | null;
     throw new Error(data?.error ?? "请求失败，请稍后重试");
   }
+
+  const sources = parseKnowledgeSources(
+    response.headers.get("X-Knowledge-Sources"),
+  );
 
   const reader = response.body?.getReader();
   if (!reader) {
@@ -67,6 +87,8 @@ async function streamChatResponse(
       }
     }
   }
+
+  return sources;
 }
 
 export default function ChatInterface() {
@@ -108,7 +130,7 @@ export default function ChatInterface() {
       .map(({ role, content }) => ({ role, content }));
 
     try {
-      await streamChatResponse(history, (delta) => {
+      const sources = await streamChatResponse(history, (delta) => {
         setMessages((prev) =>
           prev.map((message) =>
             message.id === assistantId
@@ -117,6 +139,14 @@ export default function ChatInterface() {
           ),
         );
       });
+
+      if (sources.length > 0) {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId ? { ...message, sources } : message,
+          ),
+        );
+      }
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "请求失败，请稍后重试";
@@ -174,19 +204,43 @@ export default function ChatInterface() {
               return null;
             }
 
+            const isAiMessage = message.role === "assistant";
+
             return (
               <div
                 key={message.id}
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap sm:max-w-[75%] ${
-                    message.role === "user"
-                      ? "bg-zinc-900 text-white"
-                      : "bg-zinc-50 text-zinc-800"
+                  className={`max-w-[85%] sm:max-w-[75%] ${
+                    message.role === "user" ? "" : ""
                   }`}
                 >
-                  {message.content}
+                  <div
+                    className={`rounded-2xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap ${
+                      message.role === "user"
+                        ? "bg-zinc-900 text-white"
+                        : "bg-zinc-50 text-zinc-800"
+                    }`}
+                  >
+                    {message.content}
+                  </div>
+
+                  {isAiMessage &&
+                    message.sources &&
+                    message.sources.length > 0 && (
+                      <div className="mt-2 border-t border-zinc-100 pt-2 text-xs text-zinc-500">
+                        <span className="font-medium">📖 参考来源：</span>
+                        {message.sources.map((source, index) => (
+                          <span
+                            key={`${message.id}-source-${index}`}
+                            className="mr-2 mt-1 inline-block rounded bg-zinc-100 px-2 py-0.5"
+                          >
+                            {source}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                 </div>
               </div>
             );
