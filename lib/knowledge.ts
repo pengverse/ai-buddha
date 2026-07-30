@@ -115,11 +115,9 @@ export async function findRelevantKnowledge(
   const matches: KnowledgeItem[] = [];
 
   for (const filename of filenames) {
-    if (!questionMatchesFilename(trimmedQuestion, filename)) {
-      continue;
+    if (questionMatchesFilename(trimmedQuestion, filename)) {
+      matches.push(await readKnowledgeFile(filename));
     }
-
-    matches.push(await readKnowledgeFile(filename));
   }
 
   return matches;
