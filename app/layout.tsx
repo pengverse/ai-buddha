@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Serif_SC } from "next/font/google";
+import { Geist_Mono, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
+const notoSansSc = Noto_Sans_SC({
+  variable: "--font-sans-sc",
+  weight: ["400", "500", "700", "900"],
+  subsets: ["latin"],
+});
+
 const notoSerifSc = Noto_Serif_SC({
   variable: "--font-serif-sc",
-  weight: ["400", "500", "600"],
+  weight: ["400", "700", "900"],
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -30,9 +32,9 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSerifSc.variable} h-full antialiased`}
+      className={`${notoSansSc.variable} ${geistMono.variable} ${notoSerifSc.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex flex-col font-sans antialiased">{children}</body>
     </html>
   );
 }

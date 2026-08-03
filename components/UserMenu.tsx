@@ -7,9 +7,10 @@ import { signOut } from "@/lib/auth";
 
 type UserMenuProps = {
   email: string;
+  size?: "default" | "lg";
 };
 
-export default function UserMenu({ email }: UserMenuProps) {
+export default function UserMenu({ email, size = "default" }: UserMenuProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -50,6 +51,8 @@ export default function UserMenu({ email }: UserMenuProps) {
     }
   }
 
+  const isLarge = size === "lg";
+
   return (
     <div ref={menuRef} className="relative">
       <button
@@ -57,14 +60,22 @@ export default function UserMenu({ email }: UserMenuProps) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        className="inline-flex h-9 max-w-[260px] items-center gap-2 rounded-full border border-stone-200/90 bg-white pl-1 pr-3 shadow-[0_2px_10px_rgba(42,42,42,0.05)] transition-colors hover:border-stone-300 hover:bg-[#FDFCFA]"
+        className={`inline-flex max-w-[260px] items-center gap-2 rounded-full border border-stone-200/90 bg-white pl-1 pr-3 shadow-[0_2px_10px_rgba(42,42,42,0.05)] transition-colors hover:border-stone-300 hover:bg-[#FDFCFA] ${
+          isLarge ? "h-10" : "h-9"
+        }`}
       >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5EDDB] text-xs font-medium text-[#D4B583]">
+        <span
+          className={`flex shrink-0 items-center justify-center rounded-full bg-[#F5EDDB] font-medium text-[#D4B583] ${
+            isLarge ? "h-8 w-8 text-sm" : "h-7 w-7 text-xs"
+          }`}
+        >
           {email.charAt(0).toUpperCase()}
         </span>
         <span className="sr-only">{email}</span>
         <svg
-          className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`shrink-0 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""} ${
+            isLarge ? "h-5 w-5" : "h-3.5 w-3.5"
+          }`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"

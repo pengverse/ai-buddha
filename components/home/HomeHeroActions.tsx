@@ -6,7 +6,7 @@ type HomeHeroActionsProps = {
 };
 
 const BUTTON_BASE =
-  "inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium leading-none whitespace-nowrap";
+  "inline-flex min-w-[200px] items-center gap-2 rounded-full px-6 py-3 text-left transition-colors sm:min-w-[220px] sm:py-4";
 
 export default function HomeHeroActions({ chatHref }: HomeHeroActionsProps) {
   return (
@@ -15,16 +15,30 @@ export default function HomeHeroActions({ chatHref }: HomeHeroActionsProps) {
         href={chatHref}
         className={`${BUTTON_BASE} bg-[#1A1A1A] text-white shadow-[0_8px_24px_rgba(26,26,26,0.18)] transition-opacity hover:opacity-90`}
       >
-        <ChatBubbleIcon className="block h-5 w-5 shrink-0" />
-        <span>开始对话</span>
+        <ChatBubbleIcon className="block h-6 w-6 shrink-0" />
+        <span className="flex flex-col items-start gap-0.5">
+          <span className="text-lg font-bold leading-tight">
+            开始对话
+          </span>
+          <span className="text-[12px] font-medium leading-snug text-stone-400">
+            与 AI 导师开始对话
+          </span>
+        </span>
       </Link>
 
       <Link
         href="/knowledge"
-        className={`${BUTTON_BASE} border border-stone-200 bg-white text-stone-800 transition-colors hover:border-stone-300 hover:bg-[#FDFCFA]`}
+        className={`${BUTTON_BASE} border border-stone-200 bg-white text-stone-800 hover:border-stone-300 hover:bg-[#FDFCFA]`}
       >
-        <BookIcon className="block h-5 w-5 shrink-0 text-[#D4B583]" />
-        <span>进入知识库</span>
+        <BookIcon className="block h-6 w-6 shrink-0 text-[#D4B583]" />
+        <span className="flex flex-col items-start gap-0.5">
+          <span className="text-lg font-bold leading-tight">
+            进入知识库
+          </span>
+          <span className="text-[12px] font-medium leading-snug text-stone-500">
+            系统学习佛学知识
+          </span>
+        </span>
       </Link>
     </div>
   );

@@ -54,11 +54,11 @@ function GuestAuthMenu() {
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label="账户菜单"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stone-200/90 bg-white pl-1 pr-2.5 shadow-[0_2px_10px_rgba(42,42,42,0.05)] transition-colors hover:border-stone-300 hover:bg-[#FDFCFA]"
+        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-stone-200/90 bg-white pl-1 pr-2.5 shadow-[0_2px_10px_rgba(42,42,42,0.05)] transition-colors hover:border-stone-300 hover:bg-[#FDFCFA]"
       >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5EDDB] text-[#D4B583]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5EDDB] text-[#D4B583]">
           <svg
-            className="h-4 w-4"
+            className="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -70,7 +70,7 @@ function GuestAuthMenu() {
           </svg>
         </span>
         <svg
-          className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`h-5 w-5 shrink-0 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -114,18 +114,18 @@ export default function HomeHeader({
   chatHref,
 }: HomeHeaderProps) {
   return (
-    <header className="relative z-20 border-b border-stone-200/70 bg-[#F9F8F4]/92 backdrop-blur-sm">
+    <header className="relative z-20 border-b border-stone-200/70 bg-[#F9F8F4]/92 py-1 backdrop-blur-sm">
       <div className={HOME_PAGE_CONTAINER}>
-        <div className="grid h-[72px] grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+        <div className="grid grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-2.5 justify-self-start"
+            className="flex min-w-0 items-center gap-2 justify-self-start"
           >
             <span className="shrink-0 text-[#D4B583]">
-              <LotusIcon className="h-7 w-7" />
+              <LotusIcon className="h-10 w-10" />
             </span>
-            <span className="truncate text-sm font-medium tracking-wide text-stone-800 max-sm:sr-only sm:inline">
-              鹏界 AI 佛学导师
+            <span className="truncate text-xl font-bold tracking-wide text-stone-800 max-sm:sr-only sm:inline">
+              AI 佛学导师
             </span>
           </Link>
 
@@ -142,10 +142,10 @@ export default function HomeHeader({
                 <Link
                   key={item.label}
                   href={href}
-                  className={`relative whitespace-nowrap pb-1 text-sm transition-colors ${
+                  className={`relative whitespace-nowrap pb-1 text-base transition-colors ${
                     isActive
-                      ? "font-medium text-[#C8A96B]"
-                      : "text-stone-500 hover:text-stone-800"
+                      ? "font-semibold text-[#C8A96B]"
+                      : "font-medium text-stone-500 hover:text-stone-800"
                   }`}
                 >
                   {item.label}
@@ -159,10 +159,10 @@ export default function HomeHeader({
 
           <div className="flex items-center justify-end gap-3 justify-self-end md:gap-4">
             <div className="mr-1 shrink-0 md:mr-2">
-              <HomeAudioToggle />
+              <HomeAudioToggle size="lg" />
             </div>
             {isLoggedIn ? (
-              <UserMenu email={userEmail} />
+              <UserMenu email={userEmail} size="lg" />
             ) : (
               <GuestAuthMenu />
             )}
@@ -174,7 +174,7 @@ export default function HomeHeader({
         aria-label="移动端导航"
         className="border-t border-stone-200/60 md:hidden"
       >
-        <div className={`${HOME_PAGE_CONTAINER} flex gap-5 overflow-x-auto py-2.5`}>
+        <div className={`${HOME_PAGE_CONTAINER} flex gap-5 overflow-x-auto`}>
           {NAV_ITEMS.map((item) => {
             const href = item.match === "chat" ? chatHref : (item.href ?? "/");
             const isActive = item.match === "home";
@@ -183,7 +183,7 @@ export default function HomeHeader({
               <Link
                 key={item.label}
                 href={href}
-                className={`shrink-0 whitespace-nowrap text-xs ${
+                className={`shrink-0 whitespace-nowrap text-sm font-medium ${
                   isActive
                     ? "font-medium text-[#C8A96B] underline decoration-[#C8A96B] decoration-1 underline-offset-[6px]"
                     : "text-stone-500"

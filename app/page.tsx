@@ -2,17 +2,9 @@ import BuddhaBackdrop from "@/components/home/BuddhaBackdrop";
 import HomeHeader from "@/components/home/HomeHeader";
 import HomeHeroActions from "@/components/home/HomeHeroActions";
 import { FeatureIcon } from "@/components/home/HomeIcons";
+import PageTextureBackdrop from "@/components/home/PageTextureBackdrop";
 import { getServerUser } from "@/lib/auth-server";
 import { HOME_PAGE_CONTAINER } from "@/lib/home-layout";
-
-const WISDOM_QUOTES = [
-  { text: "诸恶莫作，众善奉行，自净其意，是诸佛教。", source: "法句经" },
-  { text: "色不异空，空不异色，色即是空，空即是色。", source: "心经" },
-  { text: "一切有为法，如梦幻泡影，如露亦如电，应作如是观。", source: "金刚经" },
-  { text: "菩提本无树，明镜亦非台，本来无一物，何处惹尘埃。", source: "六祖坛经" },
-  { text: "迷闻经累劫，悟则刹那间。", source: "六祖坛经" },
-  { text: "观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空。", source: "心经" },
-];
 
 const FEATURE_CARDS = [
   {
@@ -40,156 +32,161 @@ const AUX_TAGS = [
 
 const AUX_SEPARATORS = ["♡", "⚘", "✦"];
 
-function pickRandomQuote() {
-  return WISDOM_QUOTES[Math.floor(Math.random() * WISDOM_QUOTES.length)];
-}
+const HERO_QUOTE = {
+  text: "色不异空，空不异色，色即是空，空即是色。",
+  source: "心经",
+};
 
 export default async function Home() {
   const user = await getServerUser();
   const chatHref = user ? "/chat" : "/login?next=/chat";
-  const quote = pickRandomQuote();
 
   return (
-    <div className="relative flex min-h-full flex-1 flex-col overflow-x-hidden bg-[#F9F8F4] text-stone-800">
-      <HomeHeader
-        isLoggedIn={Boolean(user)}
-        userEmail={user?.email ?? ""}
-        chatHref={chatHref}
-      />
+    <div className="relative flex flex-col overflow-x-hidden bg-[#FBF9F6] text-stone-800">
+      <PageTextureBackdrop />
+      <div className={`relative z-10 ${HOME_PAGE_CONTAINER} flex flex-col gap-1`}>
+        <HomeHeader
+          isLoggedIn={Boolean(user)}
+          userEmail={user?.email ?? ""}
+          chatHref={chatHref}
+        />
 
-      <main className="relative z-10 flex-1 pb-0">
-        <div className={`${HOME_PAGE_CONTAINER} flex flex-col gap-0`}>
-          {/* Hero — 固定高度，首屏可见卡片与引用 */}
-          <section className="relative mt-8 flex h-auto flex-col overflow-hidden lg:flex-row lg:items-start lg:justify-between">
-            <div className="relative z-10 w-full min-w-0 shrink-0 lg:w-1/2">
-              <span className="inline-flex rounded-full border border-[#D4B583]/35 bg-[#F5EDDB]/80 px-3.5 py-1 text-xs tracking-wide text-[#8A7348]">
-                愿以 AI 弘扬正法
-              </span>
+        {/* Hero — 文档流 Flex，无 absolute 布局 */}
+        <section className="flex h-auto flex-col gap-12 pt-6 lg:flex-row lg:items-center lg:gap-20 lg:pt-8">
+          <div className="hero-text-content -mt-8 ml-10 flex w-full min-w-0 flex-col justify-start lg:w-1/2 lg:max-w-2xl lg:justify-center lg:pr-16">
+            <span className="inline-flex w-fit rounded-full border border-[#D4B583]/35 bg-[#F5EDDB]/80 px-3.5 py-1 text-base tracking-wide text-black">
+              愿以 AI 弘扬正法
+            </span>
 
-              <h1 className="mt-2 font-[family-name:var(--font-serif-sc)] text-[36px] font-bold leading-[1.05] tracking-[-0.04em] text-stone-800 sm:text-[48px] lg:text-[60px]">
-                AI 佛学导师
-              </h1>
+            <h1 className="mt-4 font-sans text-6xl font-black leading-[1.05] tracking-tight text-stone-800 lg:text-7xl">
+              AI 佛学导师
+            </h1>
 
-              <p className="mt-1.5 max-w-md text-[17px] font-medium leading-[1.6] text-stone-600 sm:text-[20px]">
-                AI 不只是回答佛法，更陪伴每一次人生的困惑。
-              </p>
+            <p className="mt-3 max-w-md text-xl font-semibold leading-[1.6] text-stone-600">
+              AI 不只是回答佛法，
+              <br />
+              更陪伴每一次人生的困惑。
+            </p>
 
-              <div className="mt-2 [&>div]:!mt-0">
-                <HomeHeroActions chatHref={chatHref} />
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] text-stone-400">
-                {AUX_TAGS.map((tag, index) => (
-                  <span
-                    key={tag.label}
-                    className="inline-flex items-center gap-2.5"
-                  >
-                    {index > 0 ? (
-                      <span className="text-[10px] text-[#D4B583]/70">
-                        {AUX_SEPARATORS[index - 1]}
-                      </span>
-                    ) : null}
-                    <span className="text-[#D4B583]/80">{tag.icon}</span>
-                    {tag.label}
-                  </span>
-                ))}
-              </div>
+            <div className="mt-5 [&>div]:!mt-0">
+              <HomeHeroActions chatHref={chatHref} />
             </div>
 
-            <div className="relative hidden shrink-0 items-start justify-center lg:flex lg:h-[340px] lg:w-1/2 [&>*]:!ml-0 [&>*]:mx-auto [&>*]:!justify-center">
-              <BuddhaBackdrop />
-            </div>
-          </section>
-
-          {/* Feature cards */}
-          <section id="about" className="mt-2">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {FEATURE_CARDS.map((card) => (
-                <article
-                  key={card.title}
-                  className="flex h-[150px] min-w-0 flex-row items-start gap-4 rounded-2xl bg-white p-5 shadow-[0_10px_40px_rgba(42,42,42,0.06)] transition-shadow hover:shadow-[0_16px_48px_rgba(42,42,42,0.08)]"
+            <div className="mt-5 flex flex-nowrap items-center gap-x-2 gap-y-2 text-base text-black">
+              {AUX_TAGS.map((tag, index) => (
+                <span
+                  key={tag.label}
+                  className="inline-flex items-center gap-2"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F5EDDB]">
-                    <FeatureIcon
-                      type={card.icon}
-                      className="h-8 w-8 shrink-0 text-[#D4B583]"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-semibold text-stone-800">
-                      {card.title}
-                    </h2>
-                    <p className="mt-1.5 overflow-hidden text-sm font-medium leading-relaxed text-stone-500">
-                      {card.description}
-                    </p>
-                  </div>
-                </article>
+                  {index > 0 ? (
+                    <span className="text-[10px] text-[#D4B583]/70">
+                      {AUX_SEPARATORS[index - 1]}
+                    </span>
+                  ) : null}
+                  <span className="text-[#D4B583]/80">{tag.icon}</span>
+                  {tag.label}
+                </span>
               ))}
             </div>
-          </section>
+          </div>
 
-          {/* Quote banner */}
-          <section className="mt-4 pb-0">
-            <div className="relative w-full overflow-hidden rounded-2xl bg-[#F4EFE6] px-8 py-5 sm:px-10 sm:py-6">
-              <svg
-                aria-hidden
-                className="pointer-events-none absolute bottom-0 right-0 z-0 h-32 w-56 text-[#D4B583] opacity-20 sm:h-36 sm:w-64"
-                viewBox="0 0 280 120"
-                fill="none"
-                preserveAspectRatio="xMaxYMax meet"
+          <div className="hero-image-container flex w-full min-w-0 items-center justify-center lg:w-1/2">
+            <BuddhaBackdrop />
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-1">
+        {/* 功能卡片 */}
+        <section id="about" className="py-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {FEATURE_CARDS.map((card) => (
+              <article
+                key={card.title}
+                className="flex min-w-0 flex-row items-start gap-4 rounded-2xl bg-white p-6 shadow-[0_10px_40px_rgba(42,42,42,0.06)] transition-shadow hover:shadow-[0_16px_48px_rgba(42,42,42,0.08)]"
               >
-                <path
-                  d="M0 92 C48 76 96 86 148 78 C196 71 236 62 280 54 V120 H0 Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M0 98 C56 84 108 92 160 84 C208 77 248 68 280 62"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-                <path
-                  d="M20 82 C64 68 108 76 152 70 C188 65 228 58 260 50"
-                  stroke="currentColor"
-                  strokeWidth="1.1"
-                  opacity="0.85"
-                />
-                <path
-                  d="M150 46 L168 32 L186 42 L204 28 L224 38 L248 24"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.9"
-                />
-                <path
-                  d="M176 52 C188 44 200 48 212 40"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                  opacity="0.75"
-                />
-              </svg>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F5EDDB]">
+                  <FeatureIcon
+                    type={card.icon}
+                    className="h-8 w-8 shrink-0 text-[#D4B583]"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-sans text-xl font-bold text-stone-800">
+                    {card.title}
+                  </h2>
+                  <p className="mt-1.5 text-base font-medium leading-relaxed text-stone-500">
+                    {card.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-              <div className="relative z-10 mx-auto flex w-full min-w-0 max-w-3xl flex-col items-center gap-1.5 text-center">
-                <blockquote className="w-full text-center">
-                  <p className="font-[family-name:var(--font-serif-sc)] text-base leading-relaxed text-stone-800 sm:text-lg">
-                    <span className="mr-1 align-top font-serif text-6xl leading-none text-[#D4B583]">
+        {/* 金句 */}
+        <section>
+          <div className="relative h-auto overflow-hidden rounded-2xl bg-[#F4EFE6] px-8 pt-2 pb-2 sm:px-10">
+            <svg
+              aria-hidden
+              className="pointer-events-none absolute bottom-0 right-0 z-0 h-32 w-56 text-[#D4B583] opacity-20 sm:h-36 sm:w-64"
+              viewBox="0 0 280 120"
+              fill="none"
+              preserveAspectRatio="xMaxYMax meet"
+            >
+              <path
+                d="M0 92 C48 76 96 86 148 78 C196 71 236 62 280 54 V120 H0 Z"
+                fill="currentColor"
+              />
+              <path
+                d="M0 98 C56 84 108 92 160 84 C208 77 248 68 280 62"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M20 82 C64 68 108 76 152 70 C188 65 228 58 260 50"
+                stroke="currentColor"
+                strokeWidth="1.1"
+                opacity="0.85"
+              />
+              <path
+                d="M150 46 L168 32 L186 42 L204 28 L224 38 L248 24"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.9"
+              />
+              <path
+                d="M176 52 C188 44 200 48 212 40"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity="0.75"
+              />
+            </svg>
+
+            <div className="relative z-10 mx-auto w-full min-w-0 max-w-3xl text-center">
+              <div className="flex flex-row flex-nowrap items-center justify-center gap-2">
+                <blockquote className="whitespace-nowrap">
+                  <p className="whitespace-nowrap font-[family-name:var(--font-serif-sc)] font-serif text-lg leading-none tracking-[0.08em] text-stone-800 sm:tracking-[0.1em]">
+                    <span className="mr-1 inline font-serif text-3xl leading-none tracking-normal text-[#D4B583] sm:text-4xl">
                       「
                     </span>
-                    {quote.text}
-                    <span className="ml-1 align-bottom font-serif text-6xl leading-none text-[#D4B583]">
+                    {HERO_QUOTE.text}
+                    <span className="ml-1 inline font-serif text-3xl leading-none tracking-normal text-[#D4B583] sm:text-4xl">
                       」
                     </span>
                   </p>
                 </blockquote>
-                <footer className="w-full text-center text-sm text-stone-500">
-                  —— {quote.source}
+                <footer className="shrink-0 whitespace-nowrap font-[family-name:var(--font-serif-sc)] text-sm leading-none tracking-[0.14em] text-stone-500">
+                  —— {HERO_QUOTE.source}
                 </footer>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

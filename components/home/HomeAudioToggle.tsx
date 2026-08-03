@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { WoodenFishIcon } from "./HomeIcons";
+import { TopViewLotusIcon } from "./HomeIcons";
 
 const AUDIO_SRC = "/audio/wowenfo.mp3";
 
-export default function HomeAudioToggle() {
+type HomeAudioToggleProps = {
+  size?: "default" | "lg";
+};
+
+export default function HomeAudioToggle({ size = "default" }: HomeAudioToggleProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -48,6 +52,11 @@ export default function HomeAudioToggle() {
     }
   }
 
+  const buttonSizeClass =
+    size === "lg" ? "h-12 w-12" : "h-11 w-11 sm:h-12 sm:w-12";
+  const iconSizeClass =
+    size === "lg" ? "h-7 w-7 sm:h-8 sm:w-8" : "h-6 w-6 sm:h-[26px] sm:w-[26px]";
+
   return (
     <button
       type="button"
@@ -55,13 +64,13 @@ export default function HomeAudioToggle() {
       aria-label={isPlaying ? "暂停背景音乐" : "播放背景音乐"}
       aria-pressed={isPlaying}
       disabled={!isReady}
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-all sm:h-12 sm:w-12 ${
+      className={`inline-flex items-center justify-center rounded-full transition-all ${buttonSizeClass} ${
         isPlaying
           ? "animate-spin-slow text-[#C8A96B] opacity-100"
           : "text-[#C8A96B] opacity-45 hover:opacity-80"
       } disabled:cursor-not-allowed disabled:opacity-30`}
     >
-      <WoodenFishIcon className="h-6 w-6 sm:h-[26px] sm:w-[26px]" />
+      <TopViewLotusIcon className={iconSizeClass} />
     </button>
   );
 }
