@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TopViewLotusIcon } from "./HomeIcons";
 
 const AUDIO_SRC = "/audio/wowenfo.mp3";
 
@@ -66,11 +65,15 @@ export default function HomeAudioToggle({ size = "default" }: HomeAudioTogglePro
       disabled={!isReady}
       className={`inline-flex items-center justify-center rounded-full transition-all ${buttonSizeClass} ${
         isPlaying
-          ? "animate-spin-slow text-[#C8A96B] opacity-100"
-          : "text-[#C8A96B] opacity-45 hover:opacity-80"
+          ? "animate-spin-slow opacity-100"
+          : "opacity-45 hover:opacity-80"
       } disabled:cursor-not-allowed disabled:opacity-30`}
     >
-      <TopViewLotusIcon className={iconSizeClass} />
+      <img
+        src="/lotus-top.png"
+        alt="音乐控制"
+        className={`${iconSizeClass} object-contain`}
+      />
     </button>
   );
 }

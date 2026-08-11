@@ -1,24 +1,45 @@
 export function LotusIcon({ className = "h-7 w-7" }: { className?: string }) {
+  const outerPetal =
+    "M12 10.4 C11.05 8.2 11.35 5.6 12 4 C12.65 5.6 12.95 8.2 12 10.4 Z";
+  const innerPetal =
+    "M12 11.2 C11.45 10.1 11.55 8.8 12 8 C12.45 8.8 12.55 10.1 12 11.2 Z";
+
   return (
     <svg
       className={className}
-      viewBox="0 0 32 32"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
+      preserveAspectRatio="xMidYMid meet"
     >
-      <path
-        d="M16 4c-2 4-5 6-8 7 2 1 4 1 6 0-1 3-1 6 1 9 1-2 3-3 5-3s4 1 5 3c2-3 2-6 1-9 2 1 4 1 6 0-3-1-6-3-8-7z"
+      <g
         stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16 20v8M12 26h8"
-        stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1.1"
         strokeLinecap="round"
-      />
+        strokeLinejoin="round"
+      >
+        <path d={outerPetal} transform="rotate(0 12 12)" />
+        <path d={outerPetal} transform="rotate(45 12 12)" />
+        <path d={outerPetal} transform="rotate(90 12 12)" />
+        <path d={outerPetal} transform="rotate(135 12 12)" />
+        <path d={outerPetal} transform="rotate(180 12 12)" />
+        <path d={outerPetal} transform="rotate(225 12 12)" />
+        <path d={outerPetal} transform="rotate(270 12 12)" />
+        <path d={outerPetal} transform="rotate(315 12 12)" />
+        <path d={innerPetal} transform="rotate(22.5 12 12)" />
+        <path d={innerPetal} transform="rotate(67.5 12 12)" />
+        <path d={innerPetal} transform="rotate(112.5 12 12)" />
+        <path d={innerPetal} transform="rotate(157.5 12 12)" />
+        <path d={innerPetal} transform="rotate(202.5 12 12)" />
+        <path d={innerPetal} transform="rotate(247.5 12 12)" />
+        <path d={innerPetal} transform="rotate(292.5 12 12)" />
+        <path d={innerPetal} transform="rotate(337.5 12 12)" />
+        <circle cx="12" cy="12" r="2.3" />
+        <circle cx="11.2" cy="11.4" r="0.35" fill="currentColor" stroke="none" />
+        <circle cx="12.8" cy="11.4" r="0.35" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12.8" r="0.35" fill="currentColor" stroke="none" />
+      </g>
     </svg>
   );
 }
@@ -37,7 +58,7 @@ export function TopViewLotusIcon({ className = "h-5 w-5" }: { className?: string
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <g fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.05" strokeLinejoin="round">
+      <g fill="#D4B583" fillOpacity="0.45" stroke="#D4B583" strokeWidth="1.05" strokeLinejoin="round">
         <path d={outerPetal} transform="rotate(0 12 12)" />
         <path d={outerPetal} transform="rotate(45 12 12)" />
         <path d={outerPetal} transform="rotate(90 12 12)" />
@@ -47,7 +68,7 @@ export function TopViewLotusIcon({ className = "h-5 w-5" }: { className?: string
         <path d={outerPetal} transform="rotate(270 12 12)" />
         <path d={outerPetal} transform="rotate(315 12 12)" />
       </g>
-      <g fill="currentColor" fillOpacity="0.42" stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
+      <g fill="#D4B583" fillOpacity="0.7" stroke="#D4B583" strokeWidth="1" strokeLinejoin="round">
         <path d={innerPetal} transform="rotate(22.5 12 12)" />
         <path d={innerPetal} transform="rotate(67.5 12 12)" />
         <path d={innerPetal} transform="rotate(112.5 12 12)" />
@@ -61,21 +82,21 @@ export function TopViewLotusIcon({ className = "h-5 w-5" }: { className?: string
         cx="12"
         cy="12"
         r="2.75"
-        fill="currentColor"
-        fillOpacity="0.35"
-        stroke="currentColor"
+        fill="#D4B583"
+        fillOpacity="0.55"
+        stroke="#D4B583"
         strokeWidth="1.1"
       />
-      <circle cx="11.1" cy="11.1" r="0.38" fill="currentColor" />
-      <circle cx="12" cy="11.1" r="0.38" fill="currentColor" />
-      <circle cx="12.9" cy="11.1" r="0.38" fill="currentColor" />
-      <circle cx="10.55" cy="12" r="0.38" fill="currentColor" />
-      <circle cx="11.55" cy="12" r="0.38" fill="currentColor" />
-      <circle cx="12.45" cy="12" r="0.38" fill="currentColor" />
-      <circle cx="13.45" cy="12" r="0.38" fill="currentColor" />
-      <circle cx="11.1" cy="12.9" r="0.38" fill="currentColor" />
-      <circle cx="12" cy="12.9" r="0.38" fill="currentColor" />
-      <circle cx="12.9" cy="12.9" r="0.38" fill="currentColor" />
+      <circle cx="11.1" cy="11.1" r="0.38" fill="#D4B583" />
+      <circle cx="12" cy="11.1" r="0.38" fill="#D4B583" />
+      <circle cx="12.9" cy="11.1" r="0.38" fill="#D4B583" />
+      <circle cx="10.55" cy="12" r="0.38" fill="#D4B583" />
+      <circle cx="11.55" cy="12" r="0.38" fill="#D4B583" />
+      <circle cx="12.45" cy="12" r="0.38" fill="#D4B583" />
+      <circle cx="13.45" cy="12" r="0.38" fill="#D4B583" />
+      <circle cx="11.1" cy="12.9" r="0.38" fill="#D4B583" />
+      <circle cx="12" cy="12.9" r="0.38" fill="#D4B583" />
+      <circle cx="12.9" cy="12.9" r="0.38" fill="#D4B583" />
     </svg>
   );
 }
