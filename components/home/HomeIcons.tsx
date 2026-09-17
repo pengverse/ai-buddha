@@ -1,3 +1,55 @@
+export function FeatureLotusIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M12 2C12 2 10.5 4.5 10.5 6.5C10.5 8.5 12 10 12 10C12 10 13.5 8.5 13.5 6.5C13.5 4.5 12 2 12 2Z"
+        fill="#D4B583"
+      />
+      <path
+        d="M12 10C11 10 8.5 11.5 8.5 14.5C8.5 17.5 11 18.5 12 18.5C13 18.5 15.5 17.5 15.5 14.5C15.5 11.5 13 10 12 10Z"
+        fill="#D4B583"
+      />
+      <path
+        d="M12 18.5C12 18.5 10 19.5 10 21.5C10 22.5 11 23 12 23C13 23 14 22.5 14 21.5C14 19.5 12 18.5 12 18.5Z"
+        fill="#D4B583"
+      />
+    </svg>
+  );
+}
+
+export function SimpleLotusIcon({ className = "h-5 w-5" }: { className?: string }) {
+  const petal =
+    "M12 4.5 C10.2 8.2 10.2 11.8 12 15 C13.8 11.8 13.8 8.2 12 4.5";
+
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={petal} />
+        <path d={petal} transform="rotate(120 12 12)" />
+        <path d={petal} transform="rotate(240 12 12)" />
+        <circle cx="12" cy="11.5" r="1.2" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  );
+}
+
 export function LotusIcon({ className = "h-7 w-7" }: { className?: string }) {
   const outerPetal =
     "M12 10.4 C11.05 8.2 11.35 5.6 12 4 C12.65 5.6 12.95 8.2 12 10.4 Z";

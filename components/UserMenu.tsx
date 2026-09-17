@@ -12,6 +12,7 @@ type UserMenuProps = {
 
 export default function UserMenu({ email, size = "default" }: UserMenuProps) {
   const router = useRouter();
+  const [isMusicOn, setIsMusicOn] = useState(false); // 可以根据实际需求初始化
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -100,6 +101,22 @@ export default function UserMenu({ email, size = "default" }: UserMenuProps) {
             <span aria-hidden>👤</span>
             我的
           </Link>
+                    {/* 背景音乐开关 */}
+                    <button
+              type="button"
+              role="menuitem"
+              onClick={() => setIsMusicOn(!isMusicOn)}
+              className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
+            >
+              <span className="flex items-center gap-2">
+                <span aria-hidden>🎵</span>
+                背景音乐
+              </span>
+              {/* 开关滑块 */}
+              <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isMusicOn ? 'bg-amber-500' : 'bg-slate-300'}`}>
+                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${isMusicOn ? 'translate-x-4' : 'translate-x-1'}`} />
+              </span>
+            </button>
           <div className="my-1 border-t border-stone-100" />
           <button
             type="button"
