@@ -1,39 +1,49 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import LoginForm from "@/components/LoginForm";
+import Footer from "@/components/Footer";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-full flex-1 items-center justify-center bg-white px-6 py-10">
-      <main className="w-full max-w-md">
-        <Link
-          href="/"
-          className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"
-        >
-          ← 返回首页
-        </Link>
-
-        <header className="mt-6 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">
-            登录账户
+    <div className="flex min-h-screen w-full flex-col items-center bg-[#fcfbf9] px-4">
+      
+      {/* 👇 新增包裹层：让它撑满剩余空间，并让内部内容垂直居中 👇 */}
+      <div className="flex-1 flex flex-col items-center justify-center w-full">
+        
+        {/* 顶部 Logo 与标题 */}
+        <div className="mb-10 flex flex-col items-center">
+          <img
+            src="/logo.png"
+            alt="心灯"
+            className="w-10 h-10 object-contain mix-blend-multiply mb-4 opacity-80 animate-[spin_20s_linear_infinite]"
+          />
+          <h1 className="text-4xl font-bold text-zinc-800 tracking-[0.3em] font-zen ml-2">
+            心灯
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-zinc-500">
-            登录后可保存您的学习记录与对话进度
+          <p className="mt-4 text-[15px] text-zinc-500 font-zen tracking-widest">
+            邮箱即灯信，点亮即入。
           </p>
-        </header>
+        </div>
 
-        <div className="mt-8">
-          <Suspense
-            fallback={
-              <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-[15px] text-zinc-500">
-                正在加载登录表单…
-              </div>
-            }
-          >
+        {/* 表单区 */}
+        <div className="w-full max-w-sm">
+          <Suspense fallback={<div className="text-center text-sm text-zinc-400">正在点亮...</div>}>
             <LoginForm />
           </Suspense>
         </div>
-      </main>
+
+        {/* 底部合规声明 */}
+        <div className="mt-12 text-center text-[12px] text-zinc-400">
+          <p>
+            轻触即表示与心灯结缘，已读
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《服务条款》</a>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《隐私政策》</a>
+          </p>
+        </div>
+
+      </div> {/* 👈 包裹层结束 */}
+
+      {/* Footer 在最外层，自动沉底 */}
+      <Footer />
     </div>
   );
 }

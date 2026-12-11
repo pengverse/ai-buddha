@@ -28,7 +28,7 @@ export default async function ProfilePage() {
             我的
           </h1>
           <p className="mt-2 text-sm text-zinc-500">
-            管理个人资料、修行档案与学习记录
+          管理个人资料、成长档案与学习记录
           </p>
         </header>
 

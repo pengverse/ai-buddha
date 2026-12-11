@@ -7,14 +7,14 @@ type HomeHeroSearchProps = {
   chatRef: string;
 };
 
-type ModelMode = "慈悲" | "智慧" | "般若";
+type ModelMode = "问心" | "问道" | "问路";
 
-const MODEL_MODES: ModelMode[] = ["慈悲", "智慧", "般若"];
+const MODEL_MODES: ModelMode[] = ["问心", "问道", "问路"];
 
 export default function HomeHeroSearch({ chatRef }: HomeHeroSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<ModelMode>("慈悲");
+  const [mode, setMode] = useState<ModelMode>("问心");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,14 +29,7 @@ export default function HomeHeroSearch({ chatRef }: HomeHeroSearchProps) {
   return (
     <form onSubmit={handleSubmit} className="w-full">
       <div className="flex w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 py-4 pl-4 pr-2 shadow-sm backdrop-blur-md transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-slate-300">
-                {/* 左侧：新增的莲花图标 */}
-                <div className="flex shrink-0 items-center justify-center text-slate-400 mr-1">
-          <img 
-            src="/莲花.svg" 
-            alt="莲花" 
-            className="h-10 w-10 grayscale opacity-70" 
-          />
-        </div>
+                
         {/* 左侧下拉框 */}
         <div className="relative shrink-0">
           <select
@@ -56,37 +49,48 @@ export default function HomeHeroSearch({ chatRef }: HomeHeroSearchProps) {
         </div>
 
         {/* 中间输入框 */}
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="输入你的困惑，让 AI 为您指点迷津"
-          className="flex-1 bg-transparent px-3 mr-1 text-base text-slate-700 outline-none placeholder:text-slate-400"
-        />
-
+        <textarea
+  rows={1}
+  value={query}
+  onChange={(e) => setQuery(e.target.value)}
+  onInput={(e) => {
+    const target = e.target as HTMLTextAreaElement;
+    target.style.height = 'auto';
+    target.style.height = `${target.scrollHeight}px`;
+  }}
+  placeholder="输入你的烦恼，请AI为你指点迷津"
+className="flex-1 resize-none overflow-y-auto max-h-[120px] bg-transparent px-3 py-2 mr-1 text-base text-slate-700 outline-none placeholder:text-slate-400"
+/>
         {/* 右侧操作区 */}
         <div className="flex shrink-0 items-center gap-1">
-          <button type="button" aria-label="语音输入" className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
+                   {/* 图片输入按钮（保留） */}
+                   <button type="button" aria-label="图片输入" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" x2="12" y1="19" y2="22" />
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
             </svg>
           </button>
-          <button type="button" aria-label="图片输入" className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
+          
+          {/* 语音+发送合并按钮（深色圆底+白色声波） */}
+          <button type="submit" aria-label="语音/发送" className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-slate-800 text-white transition hover:bg-slate-900">
+          {query.trim().length > 0 ? (
+                /* 有字时：显示发送箭头 */
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              ) : (
+                /* 没字时：显示声波 */
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 10v4" />
+                  <path d="M8 7v10" />
+                  <path d="M12 4v16" />
+                  <path d="M16 7v10" />
+                  <path d="M20 10v4" />
+                </svg>
+              )}
           </button>
-          <button type="submit" aria-label="开始对话" className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-600 text-white transition hover:bg-slate-700">
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
       </div>
+      </div> {/* 第83行：闭合右侧操作区 */}
+
     </form>
   );
 }

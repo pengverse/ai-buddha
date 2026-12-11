@@ -21,7 +21,7 @@ export default function HomeHeroActions({ chatHref }: HomeHeroActionsProps) {
             开始对话
           </span>
           <span className="text-[12px] font-medium leading-snug text-stone-400">
-            与 AI 导师开始对话
+            与心灯开始对话
           </span>
         </span>
       </Link>
@@ -36,7 +36,7 @@ export default function HomeHeroActions({ chatHref }: HomeHeroActionsProps) {
             进入知识库
           </span>
           <span className="text-[12px] font-medium leading-snug text-stone-500">
-            系统学习佛学知识
+          系统探索传统智慧
           </span>
         </span>
       </Link>

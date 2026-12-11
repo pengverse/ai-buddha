@@ -7,7 +7,7 @@ export default function ChatHistoryPanel() {
         </div>
         <h2 className="mt-4 text-base font-medium text-zinc-900">历史聊天</h2>
         <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-          与 AI 导师的对话记录将在此展示，方便您回顾修行路上的每一次问答与感悟。
+          与 心灯的对话记录将在此展示，方便您回顾心路历程的每一次问答与感悟。
         </p>
         <div className="mt-6 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50 px-4 py-8">
           <p className="text-sm text-zinc-400">暂无聊天记录</p>

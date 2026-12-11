@@ -8,11 +8,11 @@ import { signOut } from "@/lib/auth";
 type UserMenuProps = {
   email: string;
   size?: "default" | "lg";
+  
 };
-
 export default function UserMenu({ email, size = "default" }: UserMenuProps) {
   const router = useRouter();
-  const [isMusicOn, setIsMusicOn] = useState(false); // 可以根据实际需求初始化
+
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -57,77 +57,75 @@ export default function UserMenu({ email, size = "default" }: UserMenuProps) {
   return (
     <div ref={menuRef} className="relative">
       <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        aria-haspopup="menu"
-        className={`inline-flex max-w-[260px] items-center gap-2 rounded-full border border-stone-200/90 bg-white pl-1 pr-3 shadow-[0_2px_10px_rgba(42,42,42,0.05)] transition-colors hover:border-stone-300 hover:bg-[#FDFCFA] ${
-          isLarge ? "h-10" : "h-9"
-        }`}
-      >
-        <span
-          className={`flex shrink-0 items-center justify-center rounded-full bg-[#F5EDDB] font-medium text-[#D4B583] ${
-            isLarge ? "h-8 w-8 text-sm" : "h-7 w-7 text-xs"
-          }`}
-        >
-          {email.charAt(0).toUpperCase()}
-        </span>
-        <span className="sr-only">{email}</span>
-        <svg
-          className={`shrink-0 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""} ${
-            isLarge ? "h-5 w-5" : "h-3.5 w-3.5"
-          }`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-          aria-hidden
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
+  type="button"
+  onClick={() => setIsOpen((prev) => !prev)}
+  aria-expanded={isOpen}
+  aria-haspopup="menu"
+  className="group relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-stone-900 shadow-md transition hover:bg-stone-800"
+>
+  {/* 光晕层 */}
+  <div className="absolute inset-0 rounded-full bg-amber-400/20 blur-md animate-pulse" />
+  
+  {/* 图标本体 */}
+  <img
+    src="/xindeng-icon.png"
+    alt="心灯已亮"
+    className="relative h-14 w-14 object-contain"
+  />
+
+  {/* 悬停时出现的文字提示（放在按钮左侧） */}
+  <span className="absolute right-full mr-3 whitespace-nowrap rounded bg-stone-800/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none">
+    熄灯
+  </span>
+</button>
 
       {isOpen ? (
         <div
           role="menu"
           className="absolute right-0 z-50 mt-2 w-52 origin-top-right rounded-xl border border-stone-200/90 bg-white py-1 shadow-[0_12px_36px_rgba(42,42,42,0.08)]"
         >
-          <Link
-            href="/profile"
-            role="menuitem"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
-          >
-            <span aria-hidden>👤</span>
-            我的
-          </Link>
-                    {/* 背景音乐开关 */}
-                    <button
+                      <Link
+              href="/profile"
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
+            >
+              <span aria-hidden>🧭</span>
+              心迹
+            </Link>
+
+            <Link
+              href="/chat"
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
+            >
+              <span aria-hidden>💬</span>
+              三问
+            </Link>
+
+            <Link
+              href="/settings"
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
+            >
+              <span aria-hidden>🔧</span>
+              灯芯
+            </Link>
+
+            <div className="my-1 border-t border-stone-100" />
+
+            <button
               type="button"
               role="menuitem"
-              onClick={() => setIsMusicOn(!isMusicOn)}
-              className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4]"
+              onClick={() => void handleSignOut()}
+              disabled={isSigningOut}
+              className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <span className="flex items-center gap-2">
-                <span aria-hidden>🎵</span>
-                背景音乐
-              </span>
-              {/* 开关滑块 */}
-              <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isMusicOn ? 'bg-amber-500' : 'bg-slate-300'}`}>
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${isMusicOn ? 'translate-x-4' : 'translate-x-1'}`} />
-              </span>
+              <span aria-hidden>🌙</span>
+              {isSigningOut ? "正在熄灯..." : "熄灯"}
             </button>
-          <div className="my-1 border-t border-stone-100" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void handleSignOut()}
-            disabled={isSigningOut}
-            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-stone-700 transition-colors hover:bg-[#F9F8F4] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <span aria-hidden>🚪</span>
-            {isSigningOut ? "退出中…" : "退出登录"}
-          </button>
         </div>
       ) : null}
     </div>

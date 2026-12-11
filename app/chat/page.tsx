@@ -45,11 +45,12 @@ async function ChatPageContent({ searchParams }: ChatPageProps) {
 
   return (
     <div className="flex h-full min-h-full flex-1 flex-col bg-white">
-      <ChatInterface
-        initialSessionId={initialSessionId}
-        initialMessages={initialMessages}
-        initialSessions={initialSessions}
-      />
+                 <ChatInterface
+              initialSessionId={initialSessionId}
+              initialMessages={initialMessages}
+              initialSessions={initialSessions}
+              user={user} 
+            />
     </div>
   );
 }

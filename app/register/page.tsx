@@ -17,7 +17,7 @@ export default function RegisterPage() {
             注册账户
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-zinc-500">
-            使用邮箱注册，开启您的佛学学习之旅
+          使用邮箱注册，开启您的东方智慧探索之旅
           </p>
         </header>
 

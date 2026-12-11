@@ -167,7 +167,7 @@ export default function PersonalInfoPanel({
 
             <div>
               <label htmlFor="profile-bio" className="text-sm text-zinc-500">
-                个人简介 / 修行寄语
+                个人简介 /成长寄语
               </label>
               <textarea
                 id="profile-bio"
@@ -175,7 +175,7 @@ export default function PersonalInfoPanel({
                 onChange={(event) => setBio(event.target.value)}
                 rows={3}
                 disabled={isSaving}
-                placeholder="写一句属于自己的修行寄语…"
+                placeholder="写一句属于自己的成长寄语…"
                 className="mt-1.5 w-full resize-none rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100 disabled:opacity-60"
               />
             </div>
@@ -205,7 +205,7 @@ export default function PersonalInfoPanel({
         )}
       </section>
 
-      <CultivationProfileCard initialProfile={cultivationProfile} />
+      <CultivationProfileCard profile={cultivationProfile} />
     </div>
   );
 }

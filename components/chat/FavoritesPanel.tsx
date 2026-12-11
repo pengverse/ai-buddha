@@ -36,7 +36,7 @@ export default function FavoritesPanel({
         </div>
         <h2 className="mt-4 text-base font-medium text-zinc-900">暂无收藏</h2>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500">
-          在对话中点击消息旁的星星，即可收藏触动心灵的佛学金句与开示。
+        在对话中点击消息旁的星星，即可收藏触动心灵的东方智慧金句与感悟。
         </p>
       </div>
     );

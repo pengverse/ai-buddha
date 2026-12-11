@@ -64,7 +64,20 @@ export default function ChatSessionItem({
   const [draftTitle, setDraftTitle] = useState(session.title);
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // 新增：控制下拉菜单开关的状态和容器 Ref
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
+  // 新增：点击外部自动关闭菜单
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   useEffect(() => {
     if (!isEditing) {
       setDraftTitle(session.title);
@@ -126,7 +139,7 @@ export default function ChatSessionItem({
           : "hover:bg-white/80"
       }`}
     >
-      <div className="min-w-0 flex-1 px-3 py-2.5">
+      <div className="min-w-0 flex-1 px-3 py-1">
         {isEditing ? (
           <input
             ref={inputRef}
@@ -163,37 +176,75 @@ export default function ChatSessionItem({
               isActive ? "text-zinc-900" : "text-zinc-600"
             }`}
           >
-            <p className="truncate text-sm font-medium">{session.title}</p>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              {formatSessionDate(session.created_at)}
+            <p className="truncate text-[15px] font-normal text-zinc-800">
+              {session.title}
             </p>
           </button>
         )}
       </div>
 
-      {!isEditing ? (
-        <div className="mr-1.5 flex shrink-0 items-center self-center gap-0.5">
+      {!isEditing && (
+        <div ref={menuRef} className="relative mr-1 flex shrink-0 items-center self-center">
+          {/* 点击触发的 ... 按钮 */}
           <button
             type="button"
-            aria-label={`重命名对话：${session.title}`}
-            onClick={startEditing}
-            disabled={isEditingDisabled || isDeleting}
-            className="inline-flex rounded-lg p-2 text-zinc-400 opacity-100 transition-colors hover:bg-zinc-100 hover:text-zinc-700 disabled:cursor-not-allowed disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+            onClick={(e) => {
+              e.stopPropagation(); // 阻止触发外层选中对话的事件
+              setIsMenuOpen(!isMenuOpen);
+            }}
+            className={`flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-opacity hover:bg-zinc-200 hover:text-zinc-600 ${
+              isMenuOpen ? "opacity-100 bg-zinc-200" : "opacity-0 group-hover:opacity-100"
+            }`}
           >
-            <EditIcon />
+            <span className="text-lg leading-none mt-[-6px]">...</span>
           </button>
 
-          <button
-            type="button"
-            aria-label={`删除对话：${session.title}`}
-            onClick={() => onDeleteSession(session.id)}
-            disabled={isEditingDisabled || isDeleting}
-            className="inline-flex rounded-lg p-2 text-zinc-400 opacity-100 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
-          >
-            {isDeleting ? <span className="text-xs">…</span> : <DeleteIcon />}
-          </button>
+          {/* 下拉菜单：由 isMenuOpen 控制显隐 */}
+          {isMenuOpen && (
+            <div className="absolute right-0 top-full z-50 mt-1 w-32 rounded-lg border border-zinc-200 bg-white p-1 shadow-md">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMenuOpen(false);
+                  startEditing();
+                }}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
+              >
+                <span className="text-sm">✎</span> 重命名
+              </button>
+              <button 
+                onClick={(e) => { e.stopPropagation(); setIsMenuOpen(false); }}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
+              >
+                <span className="text-sm">📌</span> 置顶
+              </button>
+              <button 
+                onClick={(e) => { e.stopPropagation(); setIsMenuOpen(false); }}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
+              >
+                <span className="text-sm">🔗</span> 分享
+              </button>
+              <button 
+                onClick={(e) => { e.stopPropagation(); setIsMenuOpen(false); }}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
+              >
+                <span className="text-sm">☑</span> 多选
+              </button>
+              <div className="my-1 h-px w-full bg-zinc-100"></div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMenuOpen(false);
+                  onDeleteSession(session.id);
+                }}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-red-600 hover:bg-red-50"
+              >
+                <span className="text-sm">🗑</span> 删除
+              </button>
+            </div>
+          )}
         </div>
-      ) : null}
+    )}
     </div>
   );
 }

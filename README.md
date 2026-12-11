@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏮 AI 心灯
 
-## Getting Started
+> 用东方智慧，陪伴现代人看见自己、看懂事情、走回生活。
 
-First, run the development server:
+## 📌 产品总纲
+详细的产品架构、运营模型与合规底座，请参阅：`docs/01_产品设计总纲.md`。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 📁 项目结构 (技术视角)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+xindeng/
+├── app/                     # Next.js 页面与 API
+├── components/              # UI 组件
+│   └── home/
+│       └── XindengBackdrop.tsx  # 背景水印
+├── knowledge/               # 心灯语料库
+│   ├── 01_问心/             # 看见自己
+│   ├── 02_问道/             # 看懂事情
+│   └── 03_问路/             # 走回生活
+├── lib/                     # 核心逻辑（四大支柱）
+│   ├── safety-guard.ts      # 支柱一：安全合规
+│   ├── prompts.ts           # 支柱二：人格表达
+│   ├── router.ts            # 支柱三：路由逻辑
+│   ├── cultivation-profile.ts # 支柱四：记忆数据
+│   └── intent.ts            # 意图识别
+└── public/                  # 静态资源（音频、图片）
+    ├── audio/zen-bg.mp3     # 背景音乐
+    ├── 莲花.svg             # 莲花图标
+    └── xindeng-bg.png       # 背景底图

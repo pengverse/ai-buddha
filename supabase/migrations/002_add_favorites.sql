@@ -1,4 +1,4 @@
--- 鹏界 AI · 我的收藏
+-- 心灯 · 我的收藏
 -- 在 Supabase Dashboard → SQL Editor 中运行此脚本（可重复执行，使用 IF NOT EXISTS / DROP POLICY IF EXISTS）
 
 -- ---------------------------------------------------------------------------

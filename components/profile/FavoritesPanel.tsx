@@ -68,7 +68,7 @@ export default function FavoritesPanel() {
         <h2 className="text-base font-medium text-zinc-900">我的收藏</h2>
       </div>
       <p className="mt-1 text-sm text-zinc-500">
-        收藏触动心灵的公案与经典句子，随时温习
+        收藏触动智慧与经典句子，随时温习
       </p>
 
       <div className="mt-6 space-y-3">

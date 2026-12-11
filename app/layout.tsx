@@ -20,8 +20,8 @@ const notoSerifSc = Noto_Serif_SC({
 });
 
 export const metadata: Metadata = {
-  title: "鹏界 AI 佛学导师",
-  description: "AI 不只是回答佛法，更陪伴每一次人生的困惑。",
+  title: "心灯",
+  description: "心灯长明，陪你照见当下，安顿身心。",
 };
 
 export default function RootLayout({

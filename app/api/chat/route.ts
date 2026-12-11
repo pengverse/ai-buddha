@@ -1,277 +1,237 @@
-import { getServerUser } from "@/lib/auth-server";
-import {
-  ChatHistoryError,
-  persistChatTurn,
-  resolveChatSession,
-  wrapStreamWithPersistence,
-} from "@/lib/chat-history";
-import { CHAT_SESSION_HEADER } from "@/lib/chat-session-header";
-import {
-  buildCultivationPromptSection,
-  parseCultivationProfile,
-  type CultivationProfile,
-} from "@/lib/cultivation-profile";
-import { detectIntent, type Intent } from "@/lib/intent";
-import {
-  findRelevantKnowledge,
-  getSourceLabels,
-  type KnowledgeItem,
-} from "@/lib/knowledge";
-import {
-  encodeKnowledgeSourcesForHeader,
-  KNOWLEDGE_SOURCES_HEADER,
-} from "@/lib/knowledge-sources";
-import {
-  createChatCompletionStream,
-  LlmRequestError,
-  SYSTEM_PROMPT,
-  type ChatMessage,
-} from "@/lib/llm";
+import { NextResponse } from "next/server";
+import { checkSafety } from "@/lib/safety-guard";
+import { detectIntent } from "@/lib/router";
+import { getPromptByMode } from "@/lib/prompts";
+import { baziExact, lunarToSolar, getRootNature, getXinXiang, getXinTai, getLifeRhythm } from "@/lib/bazi";
 import { createClient } from "@/lib/supabase/server";
+import { getServerUser } from "@/lib/auth-server";
+import { resolveChatSession, persistChatTurn } from "@/lib/chat-history";
+// 读取语料库
+import wengxinCorpus from "@/knowledge/01_wenxin/01_wenxin.json";
+import wendaoCorpus from "@/knowledge/02_wendao/01_wendao.json";
+import wenluCorpus from "@/knowledge/03_wenlu/01_wenlu.json";
 
-const NO_KNOWLEDGE_PROMPT = `${SYSTEM_PROMPT}
-
-## 当前状态：知识库未命中
-知识库中未收录与用户问题直接相关的详细内容。
-
-请按以下要求回答：
-1. 开头明确说明：「目前知识库中未收录关于此问题的详细内容。以下是我的通用理解，仅供参考。建议您后续结合经典或向具德善知识请教。」
-2. 仅提供概括性、通用性的佛学理解，不编造具体经典原文、章节或祖师开示。
-3. 避免给出过于确定的结论，保持谦逊与开放。`;
-
-function stripMdExtension(filename: string): string {
-  return filename.replace(/(?:\.|[。．])md$/i, "").replace(/[。．.\s]+$/g, "");
-}
-
-function getIntentHint(intent: Intent): string {
-  switch (intent) {
-    case "knowledge":
-      return "这是知识型问题，请准确、系统回答。";
-    case "emotion":
-      return "这是情绪支持问题，请先理解用户，再结合佛法回答，不要立即长篇讲解。";
-    case "life":
-      return "这是人生问题，请先了解处境，再给予建议。";
-    case "practice":
-      return "这是修行问题，请结合修行实践回答。";
-    default:
-      return "";
-  }
-}
-
-function withIntentPrefix(intent: Intent, prompt: string): string {
-  const hint = getIntentHint(intent);
-  return hint ? `${hint}\n\n${prompt}` : prompt;
-}
-
-function injectCultivationContext(
-  prompt: string,
-  cultivationProfile: CultivationProfile,
-): string {
-  const cultivationSection =
-    buildCultivationPromptSection(cultivationProfile);
-
-  if (!cultivationSection) {
-    return prompt;
-  }
-
-  return `${prompt}\n\n${cultivationSection}`;
-}
-
-function buildSystemPrompt(
-  knowledgeItems: KnowledgeItem[],
-  intent: Intent,
-  cultivationProfile: CultivationProfile,
-): string {
-  if (knowledgeItems.length === 0) {
-    return injectCultivationContext(
-      withIntentPrefix(intent, NO_KNOWLEDGE_PROMPT),
-      cultivationProfile,
-    );
-  }
-
-  const knowledgeBlock = knowledgeItems
-    .map(
-      (item) =>
-        `【资料标题】${item.title}\n【资料文件】${item.filename}\n【原文资料】\n${item.content}`,
-    )
-    .join("\n\n---\n\n");
-
-  const sourceFiles = knowledgeItems.map((item) =>
-    stripMdExtension(item.filename),
-  );
-  const sourceExample = sourceFiles.join(" ");
-
-  return injectCultivationContext(
-    withIntentPrefix(
-      intent,
-      `${SYSTEM_PROMPT}
-
-## 当前状态：已命中知识库
-请严格依据以下知识库资料回答，不得编造资料中未提及的经典出处或观点。
-
-${knowledgeBlock}
-
-回答要求：
-1. 优先引用上述资料中的内容，使用引导式语气。
-2. 不要编造资料中未出现的经典原文或章节。
-3. 按标准回答格式（核心要义、经典依据、要点解析、现实意义、边界声明）组织内容。
-4. **【非常重要】请在回答的最后一行，添加「来源：」并列出本次回答引用的文件名，用空格隔开。例如：来源：${sourceExample}**`,
-    ),
-    cultivationProfile,
-  );
-}
-
-function isChatMessage(value: unknown): value is ChatMessage {
-  if (!value || typeof value !== "object") return false;
-
-  const message = value as Partial<ChatMessage>;
-
-  return (
-    (message.role === "user" || message.role === "assistant") &&
-    typeof message.content === "string" &&
-    message.content.trim().length > 0
-  );
-}
-
-function toHttpStatus(error: unknown): number {
-  if (error instanceof ChatHistoryError) {
-    return error.status;
-  }
-
-  if (error instanceof LlmRequestError) {
-    if (error.status === 401 || error.status === 403 || error.status === 402) {
-      return 503;
-    }
-
-    if (error.status === 429) {
-      return 503;
-    }
-
-    if (error.status >= 500) {
-      return 502;
-    }
-
-    return error.status;
-  }
-
-  return 500;
-}
-
-function toErrorMessage(error: unknown): string {
-  if (error instanceof ChatHistoryError) {
-    return error.message;
-  }
-
-  if (error instanceof LlmRequestError) {
-    if (error.status === 402) {
-      return "DeepSeek 账户余额不足，请充值后重试";
-    }
-
-    if (error.status === 401 || error.status === 403) {
-      return "LLM API Key 无效或未授权，请检查 .env.local 配置";
-    }
-
-    return error.message;
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return "服务器处理请求时出错";
-}
-
-function getLastUserQuery(messages: ChatMessage[]): string {
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const message = messages[i];
-    if (message.role === "user") {
-      return message.content;
-    }
-  }
-
-  return "";
-}
-
-function parseSessionId(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   try {
-    const user = await getServerUser();
+    // 解析请求体，适配前端发送的 messages 数组格式
+    const { messages: requestMessages, sessionId } = await req.json();
 
-    if (!user) {
-      return Response.json({ error: "请先登录后再提问" }, { status: 401 });
+    // 提取最后一条用户消息
+    const lastMessage = requestMessages?.[requestMessages.length - 1];
+    const message = lastMessage?.content;
+    const userId = sessionId || "anonymous";
+
+    if (!message || typeof message !== "string") {
+      return NextResponse.json({ error: "输入内容无效" }, { status: 400 });
     }
 
-    const body = await request.json();
-    const messages = body.messages as unknown;
-    const sessionIdFromClient = parseSessionId(body.sessionId);
-
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return Response.json({ error: "messages 不能为空" }, { status: 400 });
+    // 1. 🛡️ 安全底线：硬拦截
+    const safetyReply = checkSafety(message, userId);
+    if (safetyReply) {
+      return NextResponse.json({ reply: safetyReply, source: "safety_mode" });
     }
 
-    const validMessages = messages.filter(isChatMessage);
+    // 2. 🛣️ 意图分流：判断问心/问道/问路
+    const mode = detectIntent(message);
 
-    if (validMessages.length === 0) {
-      return Response.json({ error: "没有有效的对话消息" }, { status: 400 });
+    // 3. 🏮 加载人格：获取对应层级的 System Prompt
+    const systemPrompt = getPromptByMode(mode);
+
+    // 4. 📚 检索语料：根据当前意图，提取对应层级的语料作为参考意境
+    let referenceCorpus = "";
+    let selectedCorpus: any[] = [];
+
+    if (mode === "问心") selectedCorpus = wengxinCorpus;
+    else if (mode === "问道") selectedCorpus = wendaoCorpus;
+    else if (mode === "问路") selectedCorpus = wenluCorpus;
+
+    if (selectedCorpus.length > 0) {
+      const randomItem = selectedCorpus[Math.floor(Math.random() * selectedCorpus.length)];
+      referenceCorpus = `可以参考以下古典意境：\n原文：${randomItem.source}\n白话：${randomItem.explanation}\n请用类似这样的口吻回复：${randomItem.ai_voice}\n最后，别忘了在回复末尾附上行动提示：${randomItem.action_tip}`;
     }
 
-    const lastUserQuery = getLastUserQuery(validMessages);
-    const supabase = await createClient();
-    const activeSessionId = await resolveChatSession(
-      supabase,
-      user.id,
-      sessionIdFromClient,
-      lastUserQuery,
-    );
-
-    const cultivationProfile = parseCultivationProfile(user.user_metadata);
-    const intent = detectIntent(lastUserQuery);
-    const relevantDocs = await findRelevantKnowledge(lastUserQuery);
-    const sources = getSourceLabels(relevantDocs);
-    const systemPrompt = buildSystemPrompt(
-      relevantDocs,
-      intent,
-      cultivationProfile,
-    );
-    const messagesWithSystem: ChatMessage[] = [
-      { role: "system", content: systemPrompt },
-      ...validMessages,
+    // 5. 🤖 准备调用大模型
+    const llmMessages = [
+      { role: "system", content: `${systemPrompt}\n\n${referenceCorpus}` },
+      ...requestMessages // <--- 直接把前端传来的完整历史对话铺开塞进去
     ];
 
-    const upstream = await createChatCompletionStream(messagesWithSystem);
-    const stream = wrapStreamWithPersistence(upstream, async (assistantContent) => {
-      await persistChatTurn(
-        supabase,
-        user.id,
-        activeSessionId,
-        lastUserQuery,
-        assistantContent,
-      );
+    // 定义排盘工具 (Function Calling)
+    const tools = [
+      {
+        type: "function",
+        function: {
+          name: "pai_sizhu",
+          description: "按出生公历时间排四柱（年月日时），以节气时刻为分界。用户报出生时间时调用，禁止自行推算。",
+          parameters: {
+            type: "object",
+            properties: {
+              year:   { type: "integer", description: "年份，如 2026。若用户报农历，这里传农历年份" },
+              month:  { type: "integer", description: "月份，1-12。若用户报农历，这里传农历月份" },
+              day:    { type: "integer", description: "日期，1-31。若用户报农历，这里传农历日期" },
+              hour: { type: "integer", description: "小时 0-23。如果用户未说明出生时辰，请务必直接省略此参数，不要传默认值。" },
+              minute: { type: "integer", description: "分钟 0-59。如果用户未说明出生时辰，请务必直接省略此参数。" },
+              isLunar: { type: "boolean", description: "用户报的是否为农历。如果是农历，传 true；公历传 false。" },
+              gender:  { type: "integer", description: "性别。1为男，0为女。用户未说明时，不要传此参数。" }
+            },
+            required: ["year", "month", "day", "isLunar"]
+          }
+        }
+      }
+    ];
+
+    // 第一次调用大模型
+    let response = await fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${process.env.LLM_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: process.env.LLM_MODEL || "deepseek-chat",
+        messages: llmMessages,
+        tools,
+        tool_choice: (
+          message.includes("出生") || 
+          message.includes("排盘") || 
+          message.includes("八字") ||
+          message.includes("大运") ||
+          message.includes("流年") ||
+          /(\d{4}年|\d{1,2}月|\d{1,2}日)/.test(message)
+        )
+          ? { type: "function", function: { name: "pai_sizhu" } } 
+          : "auto",
+        temperature: 0.7,
+        max_tokens: 300
+      })
     });
 
-    const headers: Record<string, string> = {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      [CHAT_SESSION_HEADER]: activeSessionId,
-    };
-
-    if (sources.length > 0) {
-      headers[KNOWLEDGE_SOURCES_HEADER] =
-        encodeKnowledgeSourcesForHeader(sources);
+    if (!response.ok) {
+      throw new Error(`LLM API Error: ${response.statusText}`);
     }
 
-    return new Response(stream, { headers });
+    let data = await response.json();
+    let aiMessage = data.choices[0].message;
+
+    // 6. 🛠️ 检查大模型是否要求调用工具
+    if (aiMessage.tool_calls && aiMessage.tool_calls.length > 0) {
+      const toolCall = aiMessage.tool_calls[0];
+      
+      if (toolCall.function.name === "pai_sizhu") {
+        const args = JSON.parse(toolCall.function.arguments);
+        
+        // 默认按公历处理
+        let solarDate = {
+          y: args.year,
+          m: args.month,
+          d: args.day,
+          hour: args.hour !== undefined ? args.hour : -1, // -1 代表未知
+          minute: args.minute || 0
+        };
+
+        // 如果用户报的是农历，先由代码精确换算成公历（绝不靠大模型自己算）
+        if (args.isLunar) {
+          solarDate = lunarToSolar(args.year, args.month, args.day, solarDate.hour, solarDate.minute);
+        }
+
+                // 1. 基础排盘（四柱）
+                const baziResult: any = baziExact(
+                  solarDate.y, solarDate.m, solarDate.d,
+                  solarDate.hour, solarDate.minute
+                );
+        
+                // 2. 根性（地支藏干）
+                baziResult["根性"] = getRootNature(solarDate.y, solarDate.m, solarDate.d, solarDate.hour, solarDate.minute);
+        
+                // 3. 心相（十神）
+                baziResult["心相"] = getXinXiang(solarDate.y, solarDate.m, solarDate.d, solarDate.hour, solarDate.minute);
+        
+                // 4. 心台（命宫）
+                baziResult["心台"] = getXinTai(solarDate.y, solarDate.m, solarDate.d, solarDate.hour, solarDate.minute);
+        
+                // 5. 生命节律（大运流年）
+                if (args.gender !== undefined) {
+                  baziResult["生命节律"] = getLifeRhythm(solarDate.y, solarDate.m, solarDate.d, solarDate.hour, solarDate.minute, args.gender);
+                } else {
+                  baziResult["生命节律"] = "需要用户提供性别后才能推算。";
+                }
+
+        // 将大模型工具调用请求和工具执行结果加入对话历史
+        llmMessages.push(aiMessage); 
+        llmMessages.push({
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: JSON.stringify(baziResult)
+        });
+
+        // 第二次调用大模型（让模型把结果转述给用户）
+        response = await fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${process.env.LLM_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: process.env.LLM_MODEL || "deepseek-chat",
+            messages: llmMessages,
+            tools, // 👈 加上这一行
+            temperature: 0.7,
+            max_tokens: 300
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`LLM API Error: ${response.statusText}`);
+        }
+
+        data = await response.json();
+        aiMessage = data.choices[0].message;
+      }
+    }
+
+    const aiReply = aiMessage.content;
+
+    // 👇 --- 新增：将对话存入数据库（优雅降级） ---
+    let activeSessionId = sessionId;
+    let dbSaveError = null;
+  
+    try {
+      const supabase = await createClient();
+      const user = await getServerUser();
+  
+      if (user) {
+        // 1. 解析或创建 Session
+        activeSessionId = await resolveChatSession(supabase, user.id, sessionId, message);
+        
+        // 2. 保存这轮对话
+        await persistChatTurn(supabase, user.id, activeSessionId, message, aiReply);
+      }
+    } catch (dbError: any) {
+      console.error("保存对话到数据库失败: ", dbError);
+      dbSaveError = dbError.message || "对话未能保存至云端";
+    }
+  
+    // 3. 构建返回给前端的数据
+    const headers = new Headers();
+    if (activeSessionId) {
+      headers.set("x-chat-session-id", activeSessionId); // 把 sessionId 塞进 header 返回
+    }
+  
+    return NextResponse.json(
+      {
+        reply: aiReply,
+        mode: mode,
+        source: "llm",
+        warning: dbSaveError, // 把警告传给前端
+      },
+      { headers }
+    );
+
   } catch (error) {
-    return Response.json(
-      { error: toErrorMessage(error) },
-      { status: toHttpStatus(error) },
+    console.error("Chat API Error:", error);
+    return NextResponse.json(
+      { error: "心灯暂时需要休息一下，请稍后再试。" },
+      { status: 500 }
     );
   }
 }
