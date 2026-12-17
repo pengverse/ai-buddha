@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
+import PaddleProvider from "../components/PaddleProvider";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -34,7 +35,10 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${notoSansSc.variable} ${geistMono.variable} ${notoSerifSc.variable} antialiased`}
     >
-      <body className="flex flex-col font-sans antialiased">{children}</body>
-    </html>
+<body className="flex flex-col font-sans antialiased">
+  {children}
+  <PaddleProvider /> 
+</body>  
+</html>
   );
 }

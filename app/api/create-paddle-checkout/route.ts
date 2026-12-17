@@ -95,10 +95,12 @@ export async function POST(req: Request) {
     // 4. 返回 Paddle 生成的真实收银台跳转链接
     // Paddle 返回的数据里，checkout.url 就是结账页面的地址
     const checkoutUrl = data.data?.checkout?.url || data.checkout?.url;
+    const transactionId = data.data?.id || data.id;
 
-    return NextResponse.json({ 
-      status: 'success', 
-      checkoutUrl: checkoutUrl 
+    return NextResponse.json({
+      status: 'success',
+      checkoutUrl: checkoutUrl,
+      transactionId: transactionId
     });
 
   } catch (error: any) {
