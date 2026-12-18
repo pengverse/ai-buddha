@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
@@ -42,25 +41,17 @@ export async function POST(req: Request) {
 
       if (orderId && userId) {
         // 4. 更新数据库订单状态为已支付
-        const cookieStore = await cookies();
-        const supabase = createServerClient(
+        const supabase = createClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL!,
-          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY!,
           {
-            cookies: {
-              getAll() { return cookieStore.getAll() },
-              setAll(cookiesToSet) {
-                try {
-                  cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
-                } catch {}
-              },
-            },
+            auth: { persistSession: false },
           }
         );
 
         const { error } = await supabase
           .from('orders')
-          .update({ status: 'paid' })
+          .update({ status: '付费' })
           .eq('id', orderId)
           .eq('user_id', userId);
 
