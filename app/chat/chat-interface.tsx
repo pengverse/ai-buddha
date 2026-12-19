@@ -38,6 +38,7 @@ type ChatInterfaceProps = {
   initialMessages?: Message[];
   initialSessions?: ChatSessionSummary[];
   user?: any;
+  initialIsUnlocked?: boolean;
 };
 
 const WELCOME_MESSAGE: Message = {
@@ -117,6 +118,7 @@ export default function ChatInterface({
   initialMessages,
   initialSessions = [],
   user,
+  initialIsUnlocked = false,
 }: ChatInterfaceProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -145,8 +147,7 @@ export default function ChatInterface({
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [isOfferingModalOpen, setIsOfferingModalOpen] = useState(false);
   const [isInterceptModalOpen, setIsInterceptModalOpen] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(false);
-  const [msgCount, setMsgCount] = useState(0);
+  const [isUnlocked, setIsUnlocked] = useState(Boolean(initialIsUnlocked));
   const [chatStartTime] = useState(Date.now());
   const LIMIT_COUNT = 3;
   const LIMIT_TIME_MINUTES = 10;

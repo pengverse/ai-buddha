@@ -21,7 +21,13 @@ async function ChatPageContent({ searchParams }: ChatPageProps) {
 
   const supabase = await createClient();
   const { session: sessionIdFromUrl } = await searchParams;
+  const { data: profile } = await supabase
+    .from("user_profiles")
+    .select("is_unlocked")
+    .eq("id", user.id)
+    .maybeSingle();
 
+  const initialIsUnlocked = Boolean(profile?.is_unlocked);
   const [initialSessions, storedMessages] = await Promise.all([
     getUserChatSessions(supabase, user.id),
     sessionIdFromUrl
@@ -50,7 +56,8 @@ async function ChatPageContent({ searchParams }: ChatPageProps) {
               initialMessages={initialMessages}
               initialSessions={initialSessions}
               user={user} 
-            />
+              initialIsUnlocked={initialIsUnlocked}           
+             />
     </div>
   );
 }
