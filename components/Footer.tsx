@@ -19,6 +19,11 @@ export default function Footer() {
           退款政策
         </Link>
         <span className="text-zinc-300">|</span>
+        {/* 产品说明与定价 */}
+        <Link href="/pricing" className="hover:text-[#0f766e] transition-colors">
+          产品说明与定价
+        </Link>
+        <span className="text-zinc-300">|</span>
         {/* 刚才开通的企业邮箱 */}
         <a href="mailto:xindeng@aifoxue.org" className="hover:text-[#0f766e] transition-colors">
           联系我们

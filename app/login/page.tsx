@@ -37,6 +37,12 @@ export default function LoginPage() {
             轻触即表示与心灯结缘，已读
             <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《服务条款》</a>
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《隐私政策》</a>
+                        <a
+              href="/pricing"
+              className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5"
+            >
+             《产品说明与定价》
+            </a>
           </p>
         </div>
 
