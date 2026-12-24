@@ -26,6 +26,26 @@ export default function LoginPage() {
 
         {/* 表单区 */}
         <div className="w-full max-w-sm">
+                {/* 公开数字服务说明，给 Paddle 审核员看 */}
+        <div className="mb-6 rounded-2xl border border-zinc-200 bg-white/80 p-4 text-left text-[12px] leading-5 text-zinc-600">
+          <p className="font-medium text-zinc-800">Xindeng · AI Digital Service</p>
+          <p className="mt-1">
+            AI-powered Eastern cultural wisdom content and personal reflection SaaS.
+            Payments unlock AI conversation credits, personal reflection records,
+            history review, and cognitive decision reference reports for the selected
+            access period.
+          </p>
+          <p className="mt-1">
+            Digital delivery only — no physical goods, no shipping, no human coaching
+            or offline services.
+          </p>
+          <p className="mt-2">
+            价格 US$6.99–US$149 ·{" "}
+            <a href="/pricing" className="font-medium text-[#0f766e] hover:underline">
+              产品说明与定价 / Product details &amp; pricing
+            </a>
+          </p>
+        </div>
           <Suspense fallback={<div className="text-center text-sm text-zinc-400">正在点亮...</div>}>
             <LoginForm />
           </Suspense>
