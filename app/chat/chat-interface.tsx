@@ -548,7 +548,7 @@ export default function ChatInterface({
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="输入你的困惑，让心灯为您照见一隅......"
+                    placeholder="写下此刻想理清的事……."
                     rows={1}
                     className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] text-zinc-900 outline-none placeholder:text-zinc-400"
                   />
@@ -641,12 +641,12 @@ export default function ChatInterface({
               {isInterceptModalOpen && !isUnlocked && (
                 <div className="mx-auto mb-3 flex max-w-3xl flex-col items-start justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
                   <div>
-                    <h4 className="text-sm font-semibold text-zinc-900">灯油将尽，今日缘分暂歇。</h4>
-                    <p className="mt-1 text-sm text-zinc-500">您已用完当前的免费照见额度。若愿继续深入，可随喜结缘，或传灯与人。</p>
+                    <h4 className="text-sm font-semibold text-zinc-900">您已用完当前的免费体验额度。</h4>
+                    <p className="mt-1 text-sm text-zinc-500">如需继续使用 AI 对话与思维梳理服务，可查看方案解锁对应数字访问权限。</p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button type="button" onClick={() => handleNewChat()} className="rounded-full border border-zinc-200 bg-white px-4 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors">留待明日</button>
-                    <button type="button" onClick={() => setIsPricingOpen(true)} className="rounded-full bg-teal-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-900 transition-colors">续亮心灯</button>
+                    <button type="button" onClick={() => handleNewChat()} className="rounded-full border border-zinc-200 bg-white px-4 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors">暂歇片刻</button>
+                    <button type="button" onClick={() => setIsPricingOpen(true)} className="rounded-full bg-teal-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-900 transition-colors">查看方案</button>
                   </div>
                 </div>
               )}

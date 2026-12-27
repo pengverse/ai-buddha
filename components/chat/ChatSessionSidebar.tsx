@@ -205,7 +205,7 @@ export default function ChatSessionSidebar({
             <line x1="3" y1="10" x2="21" y2="10"></line>
             <line x1="9" y1="15" x2="15" y2="15"></line>
           </svg>
-          查看结缘
+          查看方案
         </button>
       </div>
 
@@ -250,7 +250,7 @@ export default function ChatSessionSidebar({
                 }}
                 className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-100"
               >
-                <span className="text-base">🏢</span> 同修共度
+                <span className="text-base">🏢</span> 共建空间
               </button>
 
               <button 
@@ -284,7 +284,7 @@ export default function ChatSessionSidebar({
             onClick={() => router.push("/login")}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
           >
-            <span className="text-base">🏮</span> 登录道场
+            <span className="text-base">🏮</span> 登录心灯
           </button>
         </div>
       )}

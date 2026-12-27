@@ -17,10 +17,10 @@ const generateMockData = () => {
   nodes.push({ id: "root", name: "心灯创建者", type: "root" });
 
   // 2. 当前用户及其上下级
-  nodes.push({ id: "up1", name: "引路人 A", type: "up" });
+  nodes.push({ id: "up1", name: "邀请 A", type: "up" });
   nodes.push({ id: "me", name: "我", type: "self" });
-  nodes.push({ id: "down1", name: "同修 B", type: "down" });
-  nodes.push({ id: "down2", name: "同修 C", type: "down" });
+  nodes.push({ id: "down1", name: "共建 B", type: "down" });
+  nodes.push({ id: "down2", name: "共建 C", type: "down" });
 
   // 建立与当前用户有关的连线 (带方向)
   links.push({ source: "root", target: "up1", isMyFlow: false });

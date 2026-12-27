@@ -1,45 +1,122 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Refund Policy · 心灯",
+  description:
+    "Refund Policy for Xindeng, an AI conversation and thought-organizing digital service.",
+};
+
 export default function RefundPage() {
   return (
-    <div className="min-h-screen bg-[#fcfbf9] px-6 py-20 font-zen flex flex-col items-center">
-      <div className="w-full max-w-2xl bg-white p-8 sm:p-12 rounded-2xl shadow-sm border border-zinc-200/50">
-        <h1 className="text-3xl font-bold text-zinc-800 mb-8 tracking-[0.2em]">退款政策 (Refund Policy)</h1>
-        <p className="text-zinc-500 text-sm mb-8">生效日期：2026年12月1日</p>
+    <main className="mx-auto max-w-3xl px-6 py-16 text-zinc-800">
+      <h1 className="text-3xl font-bold tracking-[0.04em]">
+        Refund Policy · 心灯
+      </h1>
+      <p className="mt-4 text-sm text-zinc-400">
+        Effective date: December 26, 2026
+      </p>
 
-        <div className="space-y-6 text-[15px] leading-8 text-zinc-600">
-          <div>
-            <h2 className="text-[17px] font-semibold text-zinc-800 mb-2">一、 虚拟数字商品</h2>
-            <p>心灯（Xindeng）提供的是基于人工智能生成的虚拟数字服务（包括但不限于：灯油额度、决策参考报告、传灯及护灯权益）。由于 AI 算力消耗及数字内容的特殊性质，相关服务一经开通、消耗或激活，除法律法规另有规定或平台出现重大技术故障外，原则上不支持退款。</p>
-          </div>
-
-          <div>
-            <h2 className="text-[17px] font-semibold text-zinc-800 mb-2">二、 异常情况处理</h2>
-            <p>如果您在支付过程中遇到扣款成功但权益未到账，或系统发生重大技术故障导致服务无法正常使用，请在 7 天内通过客服邮箱联系我们。我们核实后，将为您补发权益或进行全额退款。</p>
-          </div>
-
-          <div>
-            <h2 className="text-[17px] font-semibold text-zinc-800 mb-2">三、 传灯服务费退还</h2>
-            <p>如您参与了“传灯”并缴纳了服务费，在满足约定的期限，且无违规操作的前提下，您可通过客服邮箱申请原路全额退还本金。但在此期间已产生的渠道推广服务费或已消耗的权益，将从退回总额中予以扣除。</p>
-          </div>
-
-          <div>
-            <h2 className="text-[17px] font-semibold text-zinc-800 mb-2">四、 如何申请退款</h2>
-            <p>如需申请退款或对账单有疑问，请发送邮件至：<a href="mailto:xindeng@aifoxue.org" className="text-[#0f766e] hover:underline">xindeng@aifoxue.org</a>。请在邮件中提供您的订单号及问题描述。我们通常会在 3-5 个工作日内回复并处理。</p>
-          </div>
-        
-          <div>
-            <h2 className="text-[17px] font-semibold text-zinc-800 mb-2">五、 商业权益与推广局限性</h2>
-            <p>心灯平台提供的各项商业服务与数字权益（包括但不限于：灯油额度、传灯推广工具、护灯终身会员权益等），正处于持续开发与迭代阶段。我们致力于为您提供完善的工具与体验，但受限于平台当前的发展阶段，部分商业工具、数据看板或专属功能可能无法立刻做到尽善尽美，存在逐步优化的过程。我们极其重视您的商业反馈并会尽全力完善。但请您理解，因上述商业服务处于完善期、非根本性功能缺失导致的主观预期落差，<strong className="text-zinc-800">不构成申请退款的理由</strong>。</p>
-          </div>
-        </div> 
-
-        <div className="mt-16 pt-8 border-t border-zinc-200/60">
-          <Link href="/" className="text-[14px] text-zinc-500 hover:text-[#0f766e] transition-colors">
-            ← 返回心灯
-          </Link>
+      <section className="mt-10 space-y-8 text-[15px] leading-8 text-zinc-700">
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            1. Digital Services
+          </h2>
+          <p className="mt-2">
+            心灯 (Xindeng) provides AI conversation and thought-organizing
+            digital services, including AI conversation credits, structured
+            thought records, personal journey timelines, history review, and
+            structured thinking reports. All products are pure online digital
+            services delivered automatically after payment. There are no physical
+            goods, no shipping, and no human consultation or offline services.
+          </p>
         </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            2. Refund Eligibility
+          </h2>
+          <p className="mt-2">
+            You may request a refund within 14 days of purchase. If the digital
+            service was not delivered, failed to activate, or experienced a
+            significant technical issue that prevents normal use, we will verify
+            the issue and provide a replacement or a full refund.
+          </p>
+          <p className="mt-2">
+            If you are not satisfied with the purchased digital access within 14
+            days of purchase, you may also contact us at xindeng@aifoxue.org to
+            request a refund. Where a digital allowance has already been
+            substantially consumed, we may deduct the value of the used portion or
+            handle the request according to applicable consumer protection laws.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            3. How to Request a Refund
+          </h2>
+          <p className="mt-2">
+            To request a refund or ask about a billing issue, please email{" "}
+            <a
+              href="mailto:xindeng@aifoxue.org"
+              className="text-[#0f766e] underline"
+            >
+              xindeng@aifoxue.org
+            </a>
+            . Please include your order ID, payment email, and a brief description
+            of the issue. We usually respond and process requests within 3–5
+            business days.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            4. Payments and Merchant of Record
+          </h2>
+          <p className="mt-2">
+            All payments are processed by Paddle as Merchant of Record. Approved
+            refunds will be returned to the original payment method through
+            Paddle. The time for the refund to appear depends on your bank or card
+            issuer, typically 5–10 business days after processing.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            5. Service Availability and Changes
+          </h2>
+          <p className="mt-2">
+            心灯 is a continuously evolving software service. Features,
+            allowances, and report formats may be updated, adjusted, or optimized
+            over time. Material changes will not remove access rights that have
+            already been paid for within their stated access period.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-900">
+            6. Contact
+          </h2>
+          <p className="mt-2">
+            For any refund, billing, or service questions, please contact{" "}
+            <a
+              href="mailto:xindeng@aifoxue.org"
+              className="text-[#0f766e] underline"
+            >
+              xindeng@aifoxue.org
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      <div className="mt-12 border-t border-zinc-200 pt-6 text-sm">
+        <Link
+          href="/"
+          className="text-zinc-500 transition-colors hover:text-[#0f766e]"
+        >
+          ← Back to Home
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

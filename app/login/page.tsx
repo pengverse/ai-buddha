@@ -1,75 +1,82 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import LoginForm from "@/components/LoginForm";
-import Footer from "@/components/Footer";
+
+export const metadata = {
+  title: "Log in · 心灯",
+  description:
+    "Log in to 心灯, an AI conversation and thought-organizing digital service.",
+};
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen w-full flex-col items-center bg-[#fcfbf9] px-4">
-      
-      {/* 👇 新增包裹层：让它撑满剩余空间，并让内部内容垂直居中 👇 */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full">
-        
-        {/* 顶部 Logo 与标题 */}
-        <div className="mb-10 flex flex-col items-center">
+    <main className="relative flex min-h-screen flex-col bg-[#f8f7f4] text-[#1f2a24]">
+      {/* 左上角返回首页 */}
+      <div className="absolute left-6 top-6 z-10 sm:left-8 sm:top-8">
+        <Link
+          href="/"
+          className="text-sm text-zinc-500 transition-colors hover:text-[#0f766e]"
+        >
+          ← Back to home
+        </Link>
+      </div>
+
+      {/* 居中主体 */}
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-16">
+        {/* 品牌区 */}
+        <div className="mb-10 flex flex-col items-center text-center">
           <img
             src="/logo.png"
             alt="心灯"
-            className="w-10 h-10 object-contain mix-blend-multiply mb-4 opacity-80 animate-[spin_20s_linear_infinite]"
+            className="mb-3 h-11 w-11 object-contain opacity-90"
           />
-          <h1 className="text-4xl font-bold text-zinc-800 tracking-[0.3em] font-zen ml-2">
+          <h1 className="text-3xl font-semibold tracking-[0.18em] text-[#1f2a24]">
             心灯
           </h1>
-          <p className="mt-4 text-[15px] text-zinc-500 font-zen tracking-widest">
-            邮箱即灯信，点亮即入。
+          <p className="mt-2 text-sm text-zinc-500">
+            Sign in with your email to continue.
           </p>
         </div>
 
-        {/* 表单区 */}
+        {/* 登录表单 */}
         <div className="w-full max-w-sm">
-                {/* 公开数字服务说明，给 Paddle 审核员看 */}
-        <div className="mb-6 rounded-2xl border border-zinc-200 bg-white/80 p-4 text-left text-[12px] leading-5 text-zinc-600">
-          <p className="font-medium text-zinc-800">Xindeng · AI Digital Service</p>
-          <p className="mt-1">
-            AI-powered Eastern cultural wisdom content and personal reflection SaaS.
-            Payments unlock AI conversation credits, personal reflection records,
-            history review, and cognitive decision reference reports for the selected
-            access period.
-          </p>
-          <p className="mt-1">
-            Digital delivery only — no physical goods, no shipping, no human coaching
-            or offline services.
-          </p>
-          <p className="mt-2">
-            价格 US$6.99–US$149 ·{" "}
-            <a href="/pricing" className="font-medium text-[#0f766e] hover:underline">
-              产品说明与定价 / Product details &amp; pricing
-            </a>
-          </p>
-        </div>
-          <Suspense fallback={<div className="text-center text-sm text-zinc-400">正在点亮...</div>}>
+          <Suspense
+            fallback={
+              <div className="text-center text-sm text-zinc-400">
+                Loading...
+              </div>
+            }
+          >
             <LoginForm />
           </Suspense>
         </div>
 
-        {/* 底部合规声明 */}
-        <div className="mt-12 text-center text-[12px] text-zinc-400">
-          <p>
-            轻触即表示与心灯结缘，已读
-            <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《服务条款》</a>
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5">《隐私政策》</a>
-                        <a
-              href="/pricing"
-              className="hover:text-[#0f766e] hover:underline transition-colors mx-0.5"
-            >
-             《产品说明与定价》
-            </a>
-          </p>
+        {/* 简短法律提示，不放整排页脚 */}
+        <div className="mt-8 max-w-sm text-center text-xs leading-5 text-zinc-400">
+          By continuing, you agree to our{" "}
+          <Link
+            href="/terms"
+            className="text-zinc-600 underline hover:text-[#0f766e]"
+          >
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="text-zinc-600 underline hover:text-[#0f766e]"
+          >
+            Privacy Policy
+          </Link>
+          . See{" "}
+          <Link
+            href="/pricing"
+            className="text-zinc-600 underline hover:text-[#0f766e]"
+          >
+            Product Details &amp; Pricing
+          </Link>{" "}
+          for digital access options.
         </div>
-
-      </div> {/* 👈 包裹层结束 */}
-
-      {/* Footer 在最外层，自动沉底 */}
-      <Footer />
-    </div>
+      </div>
+    </main>
   );
 }

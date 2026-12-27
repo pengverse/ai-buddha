@@ -175,7 +175,7 @@ export default function ProfileView({ user, isUnlocked = false, onOpenPricing }:
                 onClick={onOpenPricing}
                 className="text-left text-[14px] text-zinc-500 tracking-wider flex items-center gap-1 cursor-pointer hover:text-teal-900 transition-colors"
               >
-               与心灯共度 {calculateDays()} 天 · {isUnlocked ? "已结缘" : "尚未结缘"} <span className="text-[12px]">›</span>
+               与心灯共度 {calculateDays()} 天 · {isUnlocked ? "已解锁" : "未解锁"} <span className="text-[12px]">›</span>
               </button>
               <button 
                 onClick={() => setIsEditModalOpen(true)}
@@ -187,8 +187,8 @@ export default function ProfileView({ user, isUnlocked = false, onOpenPricing }:
             
             <div className="absolute right-10 top-0 hidden md:block text-right">
               <p className="text-[18px] text-zinc-600 font-zen tracking-widest leading-loose">
-                一灯能照千年暗，<br/>
-                一心自见万般心。
+                灯照千年暗<br/>
+                 心见本来人
               </p>
             </div>
           </div>
@@ -291,7 +291,7 @@ export default function ProfileView({ user, isUnlocked = false, onOpenPricing }:
                       : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:bg-zinc-100' 
                   } ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  {isGenerating ? '⏳ 推演中...' : (isUnlocked ? '🔓 生成参考报告' : '🔒 决策参考报告')}
+                  {isGenerating ? '⏳ 生成中...' : (isUnlocked ? '🔓 生成思考整理报告' : '🔒 思考整理报告')}
                 </button>
             </div>
 
@@ -378,7 +378,7 @@ export default function ProfileView({ user, isUnlocked = false, onOpenPricing }:
             <div className="flex items-center justify-between px-8 py-5 border-b border-[#e8e4d9]/60 bg-[#fcfbf9]/90 backdrop-blur z-10">
               <div className="flex items-center gap-3">
                 <span className="text-xl">🏮</span>
-                <h2 className="text-[18px] font-bold text-zinc-800 font-zen tracking-widest">心灯 · 决策参考报告</h2>
+                <h2 className="text-[18px] font-bold text-zinc-800 font-zen tracking-widest">心灯 · 思考整理报告</h2>
               </div>
               <button 
                 onClick={() => setIsReportModalOpen(false)}

@@ -87,19 +87,18 @@ export default function SettingsView({ onClose }: { onClose: () => void }) {
             <div className="animate-in fade-in duration-300">
               <h3 className="text-lg font-semibold text-zinc-900 mb-2 font-zen tracking-wider">心灯 v1.0.0</h3>
               <p className="text-[13px] text-zinc-500 leading-relaxed mb-6">
-                本推演工具基于用户输入进行逆向逻辑测试，所有观点仅供思维训练参考，不构成任何现实决策、医疗或法律建议。
-              </p>
+               心灯是一款 AI 对话与思维整理工具，基于用户输入的内容生成思考整理的内容。仅供个人思考参考，不构成任何现实决策、医疗、心理、法律或财务等建议。              </p>
               <div className="flex flex-col gap-3">
                 <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-sm text-teal-700 hover:underline">《服务条款》</a>
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-sm text-teal-700 hover:underline">《隐私守护》</a>
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-sm text-teal-700 hover:underline">《隐私政策》</a>
                 {/* 👇 新增的退款政策链接 👇 */}
                 <a href="/refund" target="_blank" rel="noopener noreferrer" className="text-sm text-teal-700 hover:underline">《退款政策》</a>
                 
                 {/* 新增的商业协议分类 */}
                 <div className="h-px bg-zinc-200/50 my-2 w-1/2"></div>
-                <a href="/terms#add-oil" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯添油服务条款》</a>
-                <a href="/terms#referral" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯传灯服务说明》</a>
-                <a href="/terms#guard" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯护灯服务说明》</a>
+                <a href="/terms#add-oil" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯服务条款》</a>
+                <a href="/terms#referral" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯服务条款》</a>
+                <a href="/terms#guard" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[#0f766e] hover:underline cursor-pointer">《心灯服务条款》</a>
               </div>
             </div>
           )}
