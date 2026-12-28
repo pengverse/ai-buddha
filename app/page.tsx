@@ -40,14 +40,21 @@ export default function HomePage() {
             XinDeng
           </p>
 
-          <div className="mt-6 max-w-xl space-y-1.5 text-sm leading-6 text-[#1f2a24]/75 sm:text-base">
-            <p>
-              An AI conversation and thought-organizing assistant that helps you
-              sort through your thoughts as a reference before making decisions.
+           <div className="mt-3 max-w-2xl space-y-3">
+            <p className="text-lg font-semibold leading-snug text-[#1f2a24] sm:text-xl md:text-2xl">
+              An AI rooted in Eastern wisdom.
+              <br />
+              <span className="italic text-[#0f766e]">
+                Honest clarity over hollow empathy.
+              </span>
+            </p>
+            <p className="text-xs text-[#1f2a24]/60 sm:text-sm">
+              Xindeng is an AI chat web app that helps you sort through your
+              thoughts and explore who you are.
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-6">
             <Link
               href="/login?next=/chat"
               className="inline-flex items-center gap-2 rounded-full border border-[#1f2a24]/10 bg-white/80 px-6 py-3 text-sm font-medium text-[#1f2a24] shadow-sm backdrop-blur transition hover:bg-white"
