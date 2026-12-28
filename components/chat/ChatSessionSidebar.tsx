@@ -103,7 +103,7 @@ export default function ChatSessionSidebar({
   
     const groupedSessions = groupSessionsByDate(sessions);
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-zinc-100 bg-zinc-50/50">
+    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-zinc-100 bg-white">
             {/* --- 新增：顶部 Header 与 搜索框骨架 --- */}
             <div className="flex flex-col px-3 pt-3 pb-1">
             <div className="flex items-center justify-between mb-3 px-1">

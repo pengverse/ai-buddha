@@ -449,12 +449,19 @@ export default function ChatInterface({
   // --- 核心渲染 ---
   return (
     <div className="flex h-screen w-full overflow-hidden bg-white">
+    {/* 移动端侧边栏遮罩 */}
+     {sidebarOpen && (
+      <div
+       className="fixed inset-0 z-40 bg-black/30 md:hidden"
+       onClick={() => setSidebarOpen(false)}
+      />
+    )}
       
       {/* 1. 侧边栏 */}
       <div
         className={`${
           sidebarOpen
-            ? "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 md:relative md:z-auto transition-all duration-300 ease-in-out"
+            ? "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 bg-white shadow-xl md:relative md:z-auto md:bg-transparent md:shadow-none transition-all duration-300 ease-in-out"
             : "fixed inset-y-0 left-0 z-50 -translate-x-full md:relative md:translate-x-0 md:w-0 md:overflow-hidden transition-all duration-300 ease-in-out"
         }`}
       >
