@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_AUTH_PREFIXES = ["/login", "/register", "/auth/callback", "/pricing"];
+const PUBLIC_AUTH_PREFIXES = ["/login", "/register", "/auth/callback", "/pricing", "/demo"];
 
 function isPublicAuthRoute(pathname: string) {
   return PUBLIC_AUTH_PREFIXES.some(

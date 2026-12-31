@@ -42,24 +42,31 @@ export default function HomePage() {
 
            <div className="mt-3 max-w-2xl space-y-3">
             <p className="text-lg font-semibold leading-snug text-[#1f2a24] sm:text-xl md:text-2xl">
-              An AI rooted in Eastern wisdom.
+             A self-serve web AI thinking-organizing tool
               <br />
               <span className="italic text-[#0f766e]">
-                Honest clarity over hollow empathy.
+                Turning conversations into a timeline-based structured thinking report.
               </span>
-            </p>
-            <p className="text-xs text-[#1f2a24]/60 sm:text-sm">
-              Xindeng is an AI chat web app that helps you sort through your
-              thoughts and explore who you are.
+            
             </p>
           </div>
 
-          <div className="mt-6">
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 rounded-full border border-[#1f2a24]/10 bg-white/80 px-6 py-3 text-sm font-medium text-[#1f2a24] shadow-sm backdrop-blur transition hover:bg-white"
+            >
+              <span>Product demo</span>
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1f2a24] text-[11px] text-white">
+                ↗
+              </span>
+            </Link>
+
             <Link
               href="/login?next=/chat"
               className="inline-flex items-center gap-2 rounded-full border border-[#1f2a24]/10 bg-white/80 px-6 py-3 text-sm font-medium text-[#1f2a24] shadow-sm backdrop-blur transition hover:bg-white"
             >
-              <span>Start thinking clearly</span>
+              <span>Start organizing</span>
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1f2a24] text-[11px] text-white">
                 ↗
               </span>
@@ -101,12 +108,10 @@ export default function HomePage() {
           </div>
 
           <p className="mt-4 text-[11px] leading-5 text-[#1f2a24]/55">
-            © 2026 Xindeng · AI Conversation &amp; Thought-Organizing Assistant
+            © 2026 Huanggang Xindeng Artificial Intelligence Technology Co., Ltd.
           </p>
           <p className="mt-1 text-[11px] leading-5 text-[#1f2a24]/50">
-            Disclaimer: Online AI tool for personal reference only. Not medical,
-            psychological, legal, or financial advice. No physical goods, human
-            consultation, or offline services.
+           Disclaimer: AI-generated content is for reference only and does not constitute professional advice. Xindeng is a self-serve digital software service.
           </p>
         </footer>
       </div>
