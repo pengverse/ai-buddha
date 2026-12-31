@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           <p className="mt-2">
             When you make a payment, your payment information (such as card
             details) is processed and encrypted directly by our global payment
-            provider, Paddle, acting as Merchant of Record. We do not store your
+            provider, Creem, acting as Merchant of Record. We do not store your
             full card number or payment credentials on our servers.
           </p>
         </div>

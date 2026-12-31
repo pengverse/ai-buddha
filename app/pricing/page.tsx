@@ -103,7 +103,7 @@ export default function PricingPage() {
       <section className="mt-10 rounded-2xl bg-zinc-50 p-6 text-sm leading-7">
         <h2 className="text-base font-semibold">Policies &amp; Contact</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5">
-          <li>All payments are processed by Paddle as Merchant of Record.</li>
+          <li>All payments are processed by Creem as Merchant of Record.</li>
           <li>Prices are shown in USD and match checkout amounts.</li>
           <li>
             <Link className="underline" href="/terms">

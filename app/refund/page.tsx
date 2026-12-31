@@ -73,9 +73,9 @@ export default function RefundPage() {
             4. Payments and Merchant of Record
           </h2>
           <p className="mt-2">
-            All payments are processed by Paddle as Merchant of Record. Approved
+            All payments are processed by Creem as Merchant of Record. Approved
             refunds will be returned to the original payment method through
-            Paddle. The time for the refund to appear depends on your bank or card
+            Creem. The time for the refund to appear depends on your bank or card
             issuer, typically 5–10 business days after processing.
           </p>
         </div>

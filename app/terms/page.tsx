@@ -49,7 +49,7 @@ export default function TermsPage() {
             services.
           </p>
           <p className="mt-2">
-            Payments are processed by Paddle, acting as Merchant of Record. Prices
+            Payments are processed by Creem, acting as Merchant of Record. Prices
             are shown in USD and match the checkout amounts. All purchases are
             one-time payments unless explicitly stated otherwise, and no recurring
             subscription is created by default.
