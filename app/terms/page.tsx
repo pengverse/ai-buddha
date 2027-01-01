@@ -77,12 +77,15 @@ export default function TermsPage() {
             4. User Conduct and Safety
           </h2>
           <p className="mt-2">
-            You agree to comply with the laws and regulations applicable in your
-            jurisdiction. You may not use the service to create, copy, publish, or
-            distribute content that is illegal, promotes violence, incites
-            self-harm, or otherwise violates applicable law. If a safety threshold
-            is triggered, the system may interrupt the conversation and take
-            appropriate action.
+           You agree to comply with the laws and regulations applicable in your
+            jurisdiction. You may not use the service or its AI generator to
+            create, copy, publish, or distribute content that is illegal,
+            abusive, harassing, hateful, sexually explicit, pornographic, or
+            NSFW (Not Safe For Work), or that promotes violence, incites
+            self-harm, or otherwise violates applicable law. If a safety
+            threshold is triggered, the system may interrupt the conversation
+            and take appropriate action, including suspending or terminating
+            access.
           </p>
         </div>
 
